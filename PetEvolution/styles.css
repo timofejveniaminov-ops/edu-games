@@ -245,6 +245,35 @@ input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,204,0,.2
 @keyframes shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .final-pet svg { animation: floaty 3s infinite ease-in-out; filter: drop-shadow(0 0 30px rgba(255,204,0,.45)); }
 @media (max-width: 560px) { .boss-banner { font-size: 18px; } }
+/* ====== ВЕРСИЯ 3: ДЕТАЛЬНАЯ ГРАФИКА ====== */
+.fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.fx-global { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 35; pointer-events: none; }
+.arena { min-height: 340px; border: 1px solid rgba(255,255,255,.22); box-shadow: 0 18px 44px rgba(0,0,30,.55), inset 0 0 80px rgba(0,0,20,.45); }
+.pet-slot::before, .boss-slot::before { content: ''; position: absolute; bottom: -4px; left: 50%; width: 210px; height: 40px; margin-left: -105px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(ellipse, rgba(255,224,102,.45), rgba(255,224,102,0) 70%); animation: aura 3s ease-in-out infinite; }
+.boss-slot::before { width: 260px; margin-left: -130px; background: radial-gradient(ellipse, rgba(251,113,133,.4), rgba(251,113,133,0) 70%); }
+.pet-slot::after { content: ''; position: absolute; bottom: 10px; left: 50%; width: 160px; height: 160px; margin-left: -80px; border-radius: 50%; z-index: -1;
+  background: conic-gradient(from 0deg, transparent, rgba(255,255,255,.12), transparent 30%); animation: spinR 8s linear infinite; }
+.sprite svg { filter: drop-shadow(0 8px 14px rgba(0,0,30,.55)); }
+.boss.s3 svg { filter: drop-shadow(0 0 22px rgba(239,68,68,.45)) drop-shadow(0 10px 16px rgba(0,0,0,.6)); }
+.card { box-shadow: 0 14px 36px rgba(0,0,30,.4), inset 0 1px 0 rgba(255,255,255,.18); }
+.qcard { background: linear-gradient(180deg, rgba(40,48,120,.75), rgba(20,26,80,.75)); border-color: rgba(255,204,0,.28); }
+.timer { height: 12px; box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
+.timer-fill { position: relative; border-radius: 6px; }
+.timer-fill::after { content: ''; position: absolute; right: -4px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: radial-gradient(circle, #fff, #ffe066 40%, transparent 70%); box-shadow: 0 0 14px 5px rgba(255,224,102,.6); }
+.opt { background: linear-gradient(180deg, rgba(30,40,110,.85), rgba(12,18,60,.85)); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 3px 0 rgba(0,0,20,.5); }
+.opt .k { background: radial-gradient(circle at 35% 30%, #fff3b0, #ffcc00 45%, #b45309); color: #3b2200; box-shadow: 0 0 8px rgba(255,204,0,.4); }
+.node .dot { background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.25), rgba(5,10,40,.7)); }
+.node.now .dot { background: radial-gradient(circle at 35% 30%, #fff6c2, #ffcc00 55%, #b45309); color: #3b2200; }
+.node.done .dot { background: radial-gradient(circle at 35% 30%, #d1fae5, #34d399 55%, #047857); }
+.title { background: linear-gradient(100deg, #fff6c2 15%, #ffffff 35%, #ffcc00 55%, #ffa600 80%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; animation: titleShine 4s linear infinite; }
+@keyframes titleShine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.home-pets { height: 180px; } .home-pets svg { height: 175px; filter: drop-shadow(0 10px 16px rgba(0,0,30,.6)); }
+.sp { background: linear-gradient(180deg, rgba(40,50,130,.55), rgba(10,15,50,.55)); }
+.sp:hover { transform: translateY(-3px); }
+.stage-chip { background: linear-gradient(90deg, rgba(255,204,0,.25), rgba(255,166,0,.15)); }
+.hearts span { filter: drop-shadow(0 0 4px rgba(251,113,133,.8)); color: #fb7185; }
+@media (max-width: 560px) { .arena { min-height: 260px; } .pet-slot::before { width: 140px; margin-left: -70px; } .boss-slot::before { width: 170px; margin-left: -85px; } .pet-slot::after { display: none; } }
 @media (max-width: 860px) {
   .battle-layout { grid-template-columns: 1fr; }
   .board { position: static; }
@@ -265,3 +294,4 @@ input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,204,0,.2
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
 .orb, .wave { z-index: 3; }
 .final-pet { padding: 34px 0 26px; } .final-pet svg { height: 220px; }
+.final-pet { padding: 40px 0 56px; }

@@ -27,6 +27,7 @@ const BOSSES = [
 const STATIC = {
   '/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'], '/game.js': ['game.js', 'application/javascript; charset=utf-8'],
+  '/fx.js': ['fx.js', 'application/javascript; charset=utf-8'],
   '/favicon.svg': ['favicon.svg', 'image/svg+xml']
 };
 const server = http.createServer((req, res) => {

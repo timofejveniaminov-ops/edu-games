@@ -85,22 +85,42 @@
   <section id="scrArena" class="screen hidden">
     <div class="arena panel" id="arenaBox">
       <div class="arena-deco" aria-hidden="true">
+        <svg class="backdrop" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="bricks" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#2b2333"/><path d="M0 0H80M0 20H80M0 40H80M20 0V20M60 0V20M0 20V40M40 20V40" stroke="#17111c" stroke-width="3"/><rect x="2" y="2" width="16" height="16" fill="#322839" opacity=".5"/><rect x="42" y="22" width="16" height="16" fill="#241c2a" opacity=".6"/></pattern>
+            <radialGradient id="doorGlow" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".55"/><stop offset=".5" stop-color="#7a2e10" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+            <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".22"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></linearGradient>
+            <linearGradient id="vign" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></linearGradient>
+          </defs>
+          <rect width="1000" height="420" fill="url(#bricks)"/>
+          <path d="M380 420 L380 210 Q500 80 620 210 L620 420Z" fill="#0d0a10" stroke="#46394f" stroke-width="16"/>
+          <path d="M380 420 L380 210 Q500 80 620 210 L620 420Z" fill="url(#doorGlow)"/>
+          <g fill="#3a3042" stroke="#17111c" stroke-width="3"><path d="M366 206 L388 198 L392 222 L370 228Z"/><path d="M420 140 L440 126 L452 146 L432 158Z"/><path d="M490 100 L510 100 L512 124 L488 124Z"/><path d="M560 126 L580 140 L568 158 L548 146Z"/><path d="M612 198 L634 206 L630 228 L608 222Z"/></g>
+          <g><rect x="120" y="0" width="70" height="420" fill="#251d2c" stroke="#17111c" stroke-width="4"/><rect x="810" y="0" width="70" height="420" fill="#251d2c" stroke="#17111c" stroke-width="4"/>
+            <rect x="112" y="0" width="86" height="26" fill="#30263a"/><rect x="802" y="0" width="86" height="26" fill="#30263a"/></g>
+          <g class="banner"><path d="M226 20 H316 V196 L271 170 L226 196Z" fill="#6b1a24" stroke="#1a0c10" stroke-width="4"/><path d="M226 20 H316 V40 H226Z" fill="#8a2a33"/><path d="M271 70 L283 104 L271 138 L259 104Z" fill="#f4c542" stroke="#6b3f00" stroke-width="2"/><path d="M246 104 H296" stroke="#f4c542" stroke-width="5"/><rect x="218" y="14" width="106" height="8" rx="4" fill="#4a3a2a"/></g>
+          <g class="banner b2"><path d="M684 20 H774 V196 L729 170 L684 196Z" fill="#1d3a6b" stroke="#0c1424" stroke-width="4"/><path d="M684 20 H774 V40 H684Z" fill="#2c4f8a"/><circle cx="729" cy="104" r="26" fill="none" stroke="#f4c542" stroke-width="5"/><path d="M729 82 L736 98 L752 100 L740 111 L744 127 L729 118 L714 127 L718 111 L706 100 L722 98Z" fill="#f4c542"/><rect x="676" y="14" width="106" height="8" rx="4" fill="#4a3a2a"/></g>
+          <g stroke="#5b5163" stroke-width="5" fill="none" opacity=".8"><path d="M40 0 Q50 70 36 140"/><path d="M960 0 Q950 90 966 170"/></g>
+          <path d="M440 0 L560 0 L640 420 L360 420Z" fill="url(#ray)"/>
+          <rect width="1000" height="420" fill="url(#vign)"/>
+        </svg>
         <div class="atorch l"><i></i></div><div class="atorch r"><i></i></div>
         <div class="dust" id="dust"></div>
       </div>
+      <canvas id="fxArena" class="fx-canvas"></canvas>
       <div class="countdown hidden" id="countdown"></div>
       <div class="duel-info"><span id="duelRound"></span><span id="duelQnum"></span></div>
       <div class="fighters">
         <div class="fighter-col" id="colMe">
           <div class="fname"><span class="name"></span><span class="stage-badge"></span></div>
-          <div class="hpbar"><div class="hpfill"></div><span class="hptext"></span></div>
+          <div class="hpbar"><span class="hpicon">❤</span><div class="hpghost"></div><div class="hpfill"></div><span class="hptext"></span></div>
           <div class="fighter"><div class="sprite"></div><div class="spikes"></div><div class="fx"></div></div>
           <div class="ans-state"></div>
         </div>
         <div class="vs">VS</div>
         <div class="fighter-col right" id="colOpp">
           <div class="fname"><span class="name"></span><span class="stage-badge"></span></div>
-          <div class="hpbar"><div class="hpfill"></div><span class="hptext"></span></div>
+          <div class="hpbar"><span class="hpicon">❤</span><div class="hpghost"></div><div class="hpfill"></div><span class="hptext"></span></div>
           <div class="fighter"><div class="sprite"></div><div class="spikes"></div><div class="fx"></div></div>
           <div class="ans-state"></div>
         </div>
@@ -154,7 +174,9 @@
 </div>
 <div id="toast" class="toast hidden"></div>
 <div id="flash" class="flash"></div>
+<canvas id="fxGlobal" class="fx-global"></canvas>
 
+<script src="fx.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

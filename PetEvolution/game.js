@@ -15,89 +15,139 @@ let shownQ = null, shownStage = null, shownBoss = null, animLock = 0, overlayQ =
 // ===================== ПИТОМЦЫ =====================
 let uid = 0;
 const PAL = {
-  dragon: { main: '#4ade80', dark: '#15803d', belly: '#fef9c3', acc: '#facc15' },
-  fox: { main: '#fb923c', dark: '#c2410c', belly: '#fff7ed', acc: '#fde68a' },
-  slime: { main: '#60a5fa', dark: '#1d4ed8', belly: '#dbeafe', acc: '#f0abfc' }
+  dragon: { main: '#4ade80', dark: '#15803d', light: '#d9fbe6', belly: '#fef3c7', acc: '#facc15', ol: '#14532d', eye: '#34d399' },
+  fox: { main: '#fb923c', dark: '#c2410c', light: '#ffe4c7', belly: '#fff7ed', acc: '#fde68a', ol: '#7c2d12', eye: '#f59e0b' },
+  slime: { main: '#60a5fa', dark: '#1d4ed8', light: '#e0efff', belly: '#dbeafe', acc: '#f0abfc', ol: '#1e3a8a', eye: '#38bdf8' }
 };
 function petSVG(sp, stage, opts = {}) {
   const id = 'p' + (++uid), s = Math.max(0, Math.min(4, stage | 0)), c = PAL[sp] || PAL.dragon;
   const k = [0.58, 0.7, 0.82, 0.92, 1][s];
-  const slime = sp === 'slime';
-  const fy = slime ? 142 : 98;  // уровень глаз
+  const slime = sp === 'slime', still = opts.still;
+  const OL = c.ol;
+  const anim = (type, vals, dur, extra = '') => still ? '' : (type === 'rotate'
+    ? `<animateTransform attributeName="transform" type="rotate" values="${vals}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`
+    : `<animate attributeName="${type}" values="${vals}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`);
+  const fy = slime ? 142 : 98;
+  const star4 = (x, y, r, cls = 'spark', d = 0) => `<path class="${cls}" style="animation-delay:${d}s" d="M${x} ${y - r} L${x + r * .25} ${y - r * .25} L${x + r} ${y} L${x + r * .25} ${y + r * .25} L${x} ${y + r} L${x - r * .25} ${y + r * .25} L${x - r} ${y} L${x - r * .25} ${y - r * .25}Z"/>`;
   let g = `<svg viewBox="0 0 200 200" overflow="visible" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${SPECIES[sp]}, стадия ${s + 1}">
   <defs>
-    <radialGradient id="${id}a"><stop offset="0" stop-color="${s >= 4 ? '#ffd54f' : '#c084fc'}" stop-opacity=".8"/><stop offset="1" stop-color="${s >= 4 ? '#ffd54f' : '#c084fc'}" stop-opacity="0"/></radialGradient>
-    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset=".5" stop-color="#ffcc00"/><stop offset="1" stop-color="#d97706"/></linearGradient>
-    <linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7c2" stop-opacity=".95"/><stop offset="1" stop-color="#ffb300" stop-opacity=".55"/></linearGradient>
-    <radialGradient id="${id}b" cx=".35" cy=".3"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".45" stop-color="${c.main}" stop-opacity="1"/><stop offset="1" stop-color="${c.dark}"/></radialGradient>
+    <radialGradient id="${id}body" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${c.light}"/><stop offset=".5" stop-color="${c.main}"/><stop offset="1" stop-color="${c.dark}"/></radialGradient>
+    <linearGradient id="${id}belly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${c.belly}"/></linearGradient>
+    <radialGradient id="${id}a"><stop offset="0" stop-color="${s >= 4 ? '#ffd54f' : '#c084fc'}" stop-opacity=".75"/><stop offset=".6" stop-color="${s >= 4 ? '#ffd54f' : '#c084fc'}" stop-opacity=".15"/><stop offset="1" stop-color="${s >= 4 ? '#ffd54f' : '#c084fc'}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8cc"/><stop offset=".45" stop-color="#ffcc00"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+    <linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0" stop-opacity=".98"/><stop offset=".6" stop-color="#ffd54f" stop-opacity=".8"/><stop offset="1" stop-color="#ff9800" stop-opacity=".5"/></linearGradient>
+    <linearGradient id="${id}mem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.dark}"/><stop offset="1" stop-color="${c.main}"/></linearGradient>
+    <radialGradient id="${id}iris" cx=".5" cy=".35"><stop offset="0" stop-color="${c.eye}"/><stop offset="1" stop-color="#111827"/></radialGradient>
+    <linearGradient id="${id}scarf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+    <radialGradient id="${id}sh"><stop offset="0" stop-color="#000020" stop-opacity=".55"/><stop offset="1" stop-color="#000020" stop-opacity="0"/></radialGradient>
   </defs>
-  <ellipse cx="100" cy="194" rx="${48 * k + 6}" ry="6" fill="rgba(0,0,30,.45)"/>
-  <g transform="translate(100 192) scale(${k}) translate(-100 -192)"><g class="${opts.still ? '' : 'idle'}">`;
-  if (s >= 3) g += `<circle class="aura" cx="100" cy="125" r="98" fill="url(#${id}a)"/>`;
-  // легендарные крылья
-  if (s >= 4) g += `<path class="wing l" d="M70 130 C30 90 0 100 -6 50 C20 70 30 58 40 70 C34 46 44 30 58 18 C60 52 70 84 84 118Z" fill="url(#${id}w)" stroke="#f59e0b" stroke-width="2"/>
-    <path class="wing r" d="M130 130 C170 90 200 100 206 50 C180 70 170 58 160 70 C166 46 156 30 142 18 C140 52 130 84 116 118Z" fill="url(#${id}w)" stroke="#f59e0b" stroke-width="2"/>`;
-  // крылья дракона растут со стадией
+  <ellipse cx="100" cy="194" rx="${52 * k + 8}" ry="8" fill="url(#${id}sh)"/>
+  <g transform="translate(100 192) scale(${k}) translate(-100 -192)"><g class="${still ? '' : 'idle'}">`;
+  if (s >= 3) g += `<circle class="aura" cx="100" cy="122" r="100" fill="url(#${id}a)"/>`;
+  // легендарные крылья из перьев
+  if (s >= 4) {
+    const feathers = dir => `<g transform="translate(100 120) scale(${dir} 1)">
+      <path d="M-22 6 C-50 -10 -80 -16 -102 -56 C-88 -50 -80 -52 -74 -48 C-86 -66 -88 -82 -82 -96 C-70 -74 -60 -66 -48 -60 C-54 -76 -52 -90 -44 -100 C-36 -76 -28 -56 -16 -10Z" fill="url(#${id}w)" stroke="#d97706" stroke-width="2"/>
+      <path d="M-24 2 C-48 -14 -66 -26 -80 -46 M-26 -6 C-44 -30 -56 -48 -62 -64 M-24 -14 C-36 -40 -42 -62 -44 -82" stroke="#f59e0b" stroke-width="1.5" fill="none" opacity=".7"/></g>`;
+    g += `<g class="wing l">${feathers(1)}</g><g class="wing r">${feathers(-1)}</g>`;
+  }
+  // крылья дракона
   if (sp === 'dragon' && s >= 1) {
-    const w = 14 + s * 9;
-    g += `<path class="wing l" d="M72 130 L${72 - w} ${118 - w} L${70 - w * .6} ${132 - w * .2} L${72 - w * .9} ${138} Z" fill="${c.dark}" stroke="${c.dark}" stroke-linejoin="round"/>
-      <path class="wing r" d="M128 130 L${128 + w} ${118 - w} L${130 + w * .6} ${132 - w * .2} L${128 + w * .9} ${138} Z" fill="${c.dark}" stroke="${c.dark}" stroke-linejoin="round"/>`;
+    const w = 0.55 + s * .18;
+    const wing = dir => `<g transform="translate(${dir > 0 ? 76 : 124} 128) scale(${-dir * w} ${w})">
+      <path d="M0 0 L44 -46 L58 -40 C54 -26 58 -14 66 -4 C54 -6 46 0 44 8 C36 2 26 4 22 12 C16 6 8 6 0 10Z" fill="url(#${id}mem)" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M2 4 L44 -46 M6 6 L58 -40 M10 8 L66 -4 M12 9 L44 8" stroke="${c.light}" stroke-width="2" opacity=".5"/></g>`;
+    g += `<g class="wing l">${wing(1)}</g><g class="wing r">${wing(-1)}</g>`;
   }
   // хвосты
-  if (sp === 'dragon') g += `<path d="M66 168 C40 172 30 160 18 150 C26 168 40 186 70 182Z" fill="${c.main}" stroke="${c.dark}" stroke-width="2"/><path d="M18 150 L12 140 L26 148Z" fill="${s >= 3 ? '#a5f3fc' : c.acc}"/>`;
+  if (sp === 'dragon') {
+    g += `<g>${anim('rotate', '-6 72 170;6 72 170;-6 72 170', 1.8)}
+      <path d="M72 168 C46 176 30 168 16 150 C14 166 30 186 74 184Z" fill="url(#${id}body)" stroke="${OL}" stroke-width="3"/>
+      <path d="M16 150 L4 136 L24 144Z" fill="${s >= 3 ? '#a5f3fc' : c.acc}" stroke="${OL}" stroke-width="2"/>
+      <path d="M44 170 L40 162 L50 168 M58 174 L56 165 L64 172" fill="${c.acc}" stroke="${OL}" stroke-width="1.5"/></g>`;
+  }
   if (sp === 'fox') {
     const n = [1, 1, 2, 3, 5][s];
+    let tails = '';
     for (let i = 0; i < n; i++) {
-      const a = -30 - (n === 1 ? 0 : (i - (n - 1) / 2) * 22);
-      g += `<g transform="rotate(${a} 72 168)"><ellipse cx="38" cy="168" rx="36" ry="15" fill="${c.main}" stroke="${c.dark}" stroke-width="2"/><ellipse cx="10" cy="168" rx="11" ry="10" fill="${s >= 3 ? '#fef08a' : '#fff'}"/></g>`;
+      const a = -26 - (n === 1 ? 0 : (i - (n - 1) / 2) * 22);
+      tails += `<g transform="rotate(${a} 74 168)"><path d="M74 168 C56 150 20 150 4 164 C14 170 14 178 4 186 C24 192 58 186 74 176Z" fill="url(#${id}body)" stroke="${OL}" stroke-width="3"/>
+        <path d="M18 158 C10 162 8 172 4 175 C8 180 10 184 4 186 C14 190 24 186 26 176 C24 168 22 162 18 158Z" fill="${s >= 3 ? '#fef08a' : '#fff'}" stroke="${OL}" stroke-width="2"/></g>`;
     }
+    g += `<g>${anim('rotate', '-5 74 170;7 74 170;-5 74 170', 1.4)}${tails}</g>`;
   }
   // тело
   if (slime) {
-    g += `<path d="M100 62 C132 96 154 122 154 152 C154 182 130 194 100 194 C70 194 46 182 46 152 C46 122 68 96 100 62Z" fill="url(#${id}b)" stroke="${c.dark}" stroke-width="2.5"/>
-      <ellipse cx="80" cy="118" rx="9" ry="14" fill="#fff" opacity=".5"/>`;
+    g += `<path d="M100 60 C134 96 156 122 156 152 C156 184 130 196 100 196 C70 196 44 184 44 152 C44 122 66 96 100 60Z" fill="url(#${id}body)" stroke="${OL}" stroke-width="3" opacity=".96">
+      ${anim('d', 'M100 60 C134 96 156 122 156 152 C156 184 130 196 100 196 C70 196 44 184 44 152 C44 122 66 96 100 60Z;M100 64 C136 98 160 124 160 154 C160 184 130 196 100 196 C70 196 40 184 40 154 C40 124 64 98 100 64Z;M100 60 C134 96 156 122 156 152 C156 184 130 196 100 196 C70 196 44 184 44 152 C44 122 66 96 100 60Z', 2.2)}</path>
+      <ellipse cx="78" cy="116" rx="9" ry="16" fill="#fff" opacity=".55" transform="rotate(20 78 116)"/><circle cx="88" cy="96" r="4" fill="#fff" opacity=".7"/>
+      <circle cx="128" cy="172" r="5" fill="#fff" opacity=".25"/><circle cx="118" cy="182" r="3" fill="#fff" opacity=".25"/><circle cx="70" cy="176" r="4" fill="#fff" opacity=".2"/>`;
   } else {
-    g += `<ellipse cx="100" cy="152" rx="42" ry="36" fill="${c.main}" stroke="${c.dark}" stroke-width="2.5"/><ellipse cx="100" cy="160" rx="26" ry="23" fill="${c.belly}"/>
-      <ellipse cx="80" cy="187" rx="13" ry="7" fill="${c.dark}"/><ellipse cx="120" cy="187" rx="13" ry="7" fill="${c.dark}"/>`;
+    g += `<ellipse cx="100" cy="152" rx="44" ry="38" fill="url(#${id}body)" stroke="${OL}" stroke-width="3"/>
+      <ellipse cx="100" cy="160" rx="27" ry="25" fill="url(#${id}belly)" stroke="${OL}" stroke-width="1.5" opacity=".95"/>`;
+    if (sp === 'dragon') g += `<path d="M80 148 Q100 154 120 148 M78 160 Q100 166 122 160 M82 172 Q100 177 118 172" stroke="${c.dark}" stroke-width="1.6" fill="none" opacity=".45"/>`;
+    if (sp === 'fox') g += `<path d="M80 140 L86 150 L92 142 L100 152 L108 142 L114 150 L120 140" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round"/>`;
+    // лапки
+    g += `<ellipse cx="62" cy="150" rx="9" ry="12" fill="url(#${id}body)" stroke="${OL}" stroke-width="2.5" transform="rotate(25 62 150)"/>
+      <ellipse cx="138" cy="150" rx="9" ry="12" fill="url(#${id}body)" stroke="${OL}" stroke-width="2.5" transform="rotate(-25 138 150)"/>
+      <ellipse cx="80" cy="188" rx="15" ry="8" fill="${c.dark}" stroke="${OL}" stroke-width="2.5"/><ellipse cx="120" cy="188" rx="15" ry="8" fill="${c.dark}" stroke="${OL}" stroke-width="2.5"/>
+      <path d="M74 190 L74 194 M80 191 L80 195 M86 190 L86 194 M114 190 L114 194 M120 191 L120 195 M126 190 L126 194" stroke="${OL}" stroke-width="1.5"/>`;
   }
-  // рога, уши, росток
+  // рога / уши / росток
   if (sp === 'dragon') {
     const h = 10 + s * 5, hc = s >= 3 ? '#a5f3fc' : c.acc;
-    g += `<path d="M78 72 Q70 ${62 - h} ${66 - s} ${58 - h} Q80 ${66 - h / 2} 88 66Z" fill="${hc}" stroke="#a16207" stroke-width="1.5"/><path d="M122 72 Q130 ${62 - h} ${134 + s} ${58 - h} Q120 ${66 - h / 2} 112 66Z" fill="${hc}" stroke="#a16207" stroke-width="1.5"/>`;
+    g += `<path d="M78 72 Q70 ${62 - h} ${64 - s} ${56 - h} Q82 ${66 - h / 2} 90 66Z" fill="${hc}" stroke="${OL}" stroke-width="2.5"/><path d="M122 72 Q130 ${62 - h} ${136 + s} ${56 - h} Q118 ${66 - h / 2} 110 66Z" fill="${hc}" stroke="${OL}" stroke-width="2.5"/>
+      <path d="M76 64 Q78 62 82 63 M124 64 Q122 62 118 63" stroke="${OL}" stroke-width="1.5" fill="none" opacity=".6"/>`;
+    if (s >= 3) g += `<path d="M${66 - s} ${58 - h} l2 -6 l2 6z M${134 + s} ${58 - h} l-2 -6 l-2 6z" fill="#fff">${anim('opacity', '.3;1;.3', 1.2)}</path>`;
   }
   if (sp === 'fox') {
-    const e = 26 + s * 3;
-    g += `<path d="M66 82 L${58 - s} ${78 - e} L92 66Z" fill="${c.main}" stroke="${c.dark}" stroke-width="2"/><path d="M70 76 L${63 - s} ${84 - e} L86 68Z" fill="#fda4af"/>
-      <path d="M134 82 L${142 + s} ${78 - e} L108 66Z" fill="${c.main}" stroke="${c.dark}" stroke-width="2"/><path d="M130 76 L${137 + s} ${84 - e} L114 68Z" fill="#fda4af"/>`;
+    const e = 28 + s * 3;
+    g += `<g>${anim('rotate', '0 74 76;-6 74 76;0 74 76;0 74 76', 3)}<path d="M64 84 L${56 - s} ${76 - e} L94 66Z" fill="url(#${id}body)" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M70 78 L${62 - s} ${84 - e} L87 69Z" fill="#fda4af"/></g>
+      <path d="M136 84 L${144 + s} ${76 - e} L106 66Z" fill="url(#${id}body)" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M130 78 L${138 + s} ${84 - e} L113 69Z" fill="#fda4af"/>`;
   }
-  if (!slime) g += `<circle cx="100" cy="100" r="40" fill="${c.main}" stroke="${c.dark}" stroke-width="2.5"/>`;
-  if (sp === 'fox') g += `<ellipse cx="100" cy="116" rx="25" ry="16" fill="${c.belly}"/><ellipse cx="100" cy="108" rx="5" ry="4" fill="#1f2937"/>`;
-  if (sp === 'dragon') g += `<ellipse cx="100" cy="116" rx="20" ry="12" fill="${c.belly}" opacity=".9"/><circle cx="94" cy="113" r="2" fill="${c.dark}"/><circle cx="106" cy="113" r="2" fill="${c.dark}"/>`;
-  if (slime) g += s === 0 ? `<path d="M100 64 C96 48 104 44 110 40 C108 50 106 56 100 64Z" fill="#4ade80"/>` : `<path d="M100 64 L100 ${48 - s * 3}" stroke="${c.dark}" stroke-width="3"/><circle cx="100" cy="${44 - s * 3}" r="${5 + s}" fill="${c.acc}"/>`;
+  if (!slime) {
+    g += `<circle cx="100" cy="100" r="42" fill="url(#${id}body)" stroke="${OL}" stroke-width="3"/>`;
+    if (sp === 'fox') g += `<path d="M58 104 L50 112 L62 112 L56 120 L70 116Z M142 104 L150 112 L138 112 L144 120 L130 116Z" fill="url(#${id}body)" stroke="${OL}" stroke-width="2"/>
+      <path d="M72 108 C80 128 120 128 128 108 C120 118 80 118 72 108Z" fill="#fff"/><ellipse cx="100" cy="112" rx="5.5" ry="4" fill="#1f2937"/><ellipse cx="98.5" cy="110.8" rx="1.6" ry="1" fill="#fff"/>`;
+    if (sp === 'dragon') g += `<ellipse cx="100" cy="116" rx="22" ry="13" fill="url(#${id}belly)" stroke="${OL}" stroke-width="1.5"/><ellipse cx="93" cy="113" rx="2" ry="2.6" fill="${c.dark}"/><ellipse cx="107" cy="113" rx="2" ry="2.6" fill="${c.dark}"/>`;
+    g += `<path d="M72 78 C80 66 96 62 108 64" stroke="#fff" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/>`;
+  }
+  if (slime) g += s === 0 ? `<path d="M100 62 C94 46 104 40 112 36 C110 48 108 56 100 62Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>`
+    : `<path d="M100 62 Q96 ${52 - s * 2} 100 ${44 - s * 3}" stroke="${c.dark}" stroke-width="3" fill="none"/><circle cx="100" cy="${40 - s * 3}" r="${5 + s}" fill="${c.acc}" stroke="${OL}" stroke-width="2">${anim('r', `${5 + s};${6.5 + s};${5 + s}`, 1.4)}</circle>`;
   // лицо
-  g += `<g class="blink"><ellipse cx="85" cy="${fy}" rx="7.5" ry="9.5" fill="#1f2937"/><ellipse cx="115" cy="${fy}" rx="7.5" ry="9.5" fill="#1f2937"/>
-    <circle cx="87.5" cy="${fy - 3.5}" r="3" fill="#fff"/><circle cx="117.5" cy="${fy - 3.5}" r="3" fill="#fff"/></g>
-    <ellipse cx="72" cy="${fy + 12}" rx="7" ry="4" fill="#fb7185" opacity=".55"/><ellipse cx="128" cy="${fy + 12}" rx="7" ry="4" fill="#fb7185" opacity=".55"/>`;
-  const my = sp === 'fox' ? fy + 23 : fy + 16;
-  g += `<path d="M92 ${my} Q100 ${my + 7} 108 ${my}" stroke="#7c2d12" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-  if (sp === 'dragon') g += `<path d="M103 ${my + 2} L106 ${my + 7} L108 ${my + 1}Z" fill="#fff"/>`;
-  // стадия 2+: звезда на лбу
+  g += `<g class="${still ? '' : 'blink'}">
+    <ellipse cx="84" cy="${fy}" rx="9" ry="11" fill="#111827"/><ellipse cx="116" cy="${fy}" rx="9" ry="11" fill="#111827"/>
+    <ellipse cx="84" cy="${fy + 2}" rx="7" ry="8.5" fill="url(#${id}iris)"/><ellipse cx="116" cy="${fy + 2}" rx="7" ry="8.5" fill="url(#${id}iris)"/>
+    <circle cx="87.5" cy="${fy - 4}" r="3.6" fill="#fff"/><circle cx="119.5" cy="${fy - 4}" r="3.6" fill="#fff"/>
+    <circle cx="81" cy="${fy + 5}" r="1.6" fill="#fff" opacity=".85"/><circle cx="113" cy="${fy + 5}" r="1.6" fill="#fff" opacity=".85"/></g>
+    <ellipse cx="68" cy="${fy + 14}" rx="8" ry="4.5" fill="#fb7185" opacity=".55"/><ellipse cx="132" cy="${fy + 14}" rx="8" ry="4.5" fill="#fb7185" opacity=".55"/>`;
+  const my = sp === 'fox' ? fy + 22 : fy + 17;
+  g += s >= 2 ? `<path d="M90 ${my} Q100 ${my + 11} 110 ${my}Z" fill="#7f1d1d" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M95 ${my + 4} Q100 ${my + 9} 105 ${my + 4}" fill="#fb7185"/>`
+    : `<path d="M92 ${my} Q100 ${my + 7} 108 ${my}" stroke="${OL}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  if (sp === 'dragon') g += `<path d="M103 ${my + 1} L106 ${my + 7} L108.5 ${my + .5}Z" fill="#fff" stroke="${OL}" stroke-width="1"/>`;
+  // звезда на лбу
   const sy = slime ? 118 : 74;
-  if (s >= 1) g += `<path d="M100 ${sy - 7} L102.4 ${sy - 2} L108 ${sy - 1.5} L103.8 ${sy + 2} L105 ${sy + 7.5} L100 ${sy + 4.5} L95 ${sy + 7.5} L96.2 ${sy + 2} L92 ${sy - 1.5} L97.6 ${sy - 2}Z" fill="url(#${id}g)" stroke="#b45309" stroke-width=".8"/>`;
-  // стадия 3+: синий шарф со звёздами
+  if (s >= 1) g += `<path d="M100 ${sy - 8} L102.6 ${sy - 2.4} L108.8 ${sy - 1.8} L104.2 ${sy + 2.2} L105.6 ${sy + 8.4} L100 ${sy + 5} L94.4 ${sy + 8.4} L95.8 ${sy + 2.2} L91.2 ${sy - 1.8} L97.4 ${sy - 2.4}Z" fill="url(#${id}g)" stroke="#92400e" stroke-width="1.2"/>`;
+  // шарф со звёздами
   const scy = slime ? 168 : 134;
   if (s >= 2) {
-    g += `<path d="M${slime ? 52 : 66} ${scy} Q100 ${scy + 14} ${slime ? 148 : 134} ${scy} L${slime ? 150 : 136} ${scy + 9} Q100 ${scy + 24} ${slime ? 50 : 64} ${scy + 9}Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>`;
-    for (const x of [78, 100, 122]) g += `<circle cx="${x}" cy="${scy + 10 + (x === 100 ? 4 : 1)}" r="2.2" fill="#ffcc00"/>`;
+    const x0 = slime ? 50 : 64, x1 = slime ? 150 : 136;
+    const t1 = `M${x1 - 10} ${scy + 8} C${x1 + 6} ${scy + 16} ${x1 + 16} ${scy + 28} ${x1 + 28} ${scy + 30} C${x1 + 18} ${scy + 34} ${x1 + 4} ${scy + 30} ${x1 - 6} ${scy + 20}Z`;
+    const t2 = `M${x1 - 10} ${scy + 8} C${x1 + 8} ${scy + 12} ${x1 + 20} ${scy + 20} ${x1 + 32} ${scy + 18} C${x1 + 22} ${scy + 28} ${x1 + 6} ${scy + 28} ${x1 - 6} ${scy + 20}Z`;
+    g += `<path d="${t1}" fill="url(#${id}scarf)" stroke="#1e3a8a" stroke-width="2">${anim('d', `${t1};${t2};${t1}`, 1.1)}</path>
+      <path d="M${x0} ${scy} Q100 ${scy + 14} ${x1} ${scy} L${x1 + 2} ${scy + 10} Q100 ${scy + 26} ${x0 - 2} ${scy + 10}Z" fill="url(#${id}scarf)" stroke="#1e3a8a" stroke-width="2"/>`;
+    for (const x of [78, 100, 122]) g += `<path d="M${x} ${scy + 7} l1.2 2.6 2.8.3 -2.1 1.9.6 2.8 -2.5 -1.4 -2.5 1.4.6 -2.8 -2.1 -1.9 2.8 -.3z" fill="#ffcc00"/>`;
   }
-  if (s >= 3) g += `<path d="M100 ${scy + 16} L107 ${scy + 24} L100 ${scy + 34} L93 ${scy + 24}Z" fill="#f0abfc" stroke="#a21caf" stroke-width="1.5"/>`;
-  // финал: корона
+  if (s >= 3) g += `<path d="M100 ${scy + 17} L108 ${scy + 25} L100 ${scy + 37} L92 ${scy + 25}Z" fill="#f0abfc" stroke="#86198f" stroke-width="2"/><path d="M100 ${scy + 19} L104 ${scy + 25} L100 ${scy + 27}Z" fill="#fff" opacity=".8"/>`;
+  // корона
   if (s >= 4) {
-    const cy = slime ? 72 : 54;
-    g += `<path d="M76 ${cy + 8} L80 ${cy - 14} L90 ${cy - 2} L100 ${cy - 20} L110 ${cy - 2} L120 ${cy - 14} L124 ${cy + 8}Z" fill="url(#${id}g)" stroke="#92400e" stroke-width="1.5"/>
-      <circle cx="100" cy="${cy - 6}" r="3.5" fill="#ef4444"/><circle cx="86" cy="${cy}" r="2.5" fill="#3b82f6"/><circle cx="114" cy="${cy}" r="2.5" fill="#22c55e"/>`;
+    const cy = slime ? 70 : 52;
+    g += `<path d="M74 ${cy + 10} L78 ${cy - 16} L90 ${cy - 2} L100 ${cy - 24} L110 ${cy - 2} L122 ${cy - 16} L126 ${cy + 10}Z" fill="url(#${id}g)" stroke="#78350f" stroke-width="2"/>
+      <rect x="74" y="${cy + 6}" width="52" height="7" rx="3" fill="url(#${id}g)" stroke="#78350f" stroke-width="1.5"/>
+      <circle cx="100" cy="${cy - 8}" r="4" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/><circle cx="85" cy="${cy}" r="3" fill="#3b82f6"/><circle cx="115" cy="${cy}" r="3" fill="#22c55e"/>
+      <g fill="#fff">${star4(100, cy - 26, 5, 'spark', 0)}${star4(78, cy - 18, 3.5, 'spark', -.6)}</g>`;
   }
-  if (s >= 3) g += `<g fill="${s >= 4 ? '#ffe066' : '#e9d5ff'}"><circle class="spark" cx="30" cy="80" r="3"/><circle class="spark" cx="170" cy="70" r="2.5"/><circle class="spark" cx="40" cy="150" r="2.5"/><circle class="spark" cx="166" cy="150" r="3"/><circle class="spark" cx="100" cy="24" r="2.5"/></g>`;
+  if (s >= 3) g += `<g fill="${s >= 4 ? '#ffe066' : '#e9d5ff'}">${[[26, 80, 5], [174, 70, 4], [36, 150, 4], [168, 152, 5], [100, 20, 4], [150, 40, 3]].map(([x, y, r], i) => star4(x, y, r, 'spark', -i * .35)).join('')}</g>`;
   g += `</g></g></svg>`;
   return g;
 }
@@ -109,11 +159,13 @@ function bossSVG(i) {
   if (i === 0) return head + `<ellipse cx="110" cy="212" rx="80" ry="7" fill="rgba(0,0,30,.45)"/><g class="idle">
     <rect x="68" y="160" width="32" height="48" rx="6" fill="#6b7280" stroke="#374151" stroke-width="3"/><rect x="120" y="160" width="32" height="48" rx="6" fill="#6b7280" stroke="#374151" stroke-width="3"/>
     <rect x="22" y="92" width="30" height="66" rx="12" fill="#8b95a5" stroke="#374151" stroke-width="3"/><rect x="168" y="92" width="30" height="66" rx="12" fill="#8b95a5" stroke="#374151" stroke-width="3"/>
-    <rect x="48" y="82" width="124" height="92" rx="16" fill="#9ca3af" stroke="#374151" stroke-width="3"/>
+    <defs><linearGradient id="${id}st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d1d5db"/><stop offset=".55" stop-color="#9ca3af"/><stop offset="1" stop-color="#4b5563"/></linearGradient></defs>
+    <rect x="48" y="82" width="124" height="92" rx="16" fill="url(#${id}st)" stroke="#1f2937" stroke-width="3.5"/>
+    <path d="M52 90 C70 84 90 92 104 86 C96 96 70 98 52 104Z" fill="#4d7c0f" opacity=".75"/><circle cx="160" cy="170" r="6" fill="#4d7c0f" opacity=".7"/>
     <path d="M70 100 L84 118 L78 132 M150 96 L140 112 M120 150 L132 162" stroke="#4b5563" stroke-width="3" fill="none"/>
-    <rect x="74" y="34" width="72" height="56" rx="14" fill="#a8b0bd" stroke="#374151" stroke-width="3"/>
+    <rect x="74" y="34" width="72" height="56" rx="14" fill="url(#${id}st)" stroke="#1f2937" stroke-width="3.5"/>
     <rect x="70" y="30" width="80" height="12" rx="4" fill="#1e3a8a"/><rect x="96" y="22" width="28" height="12" rx="3" fill="#1e3a8a"/><circle cx="110" cy="36" r="4" fill="#ffcc00"/>
-    <g class="blink"><rect x="86" y="58" width="18" height="7" rx="3" fill="#f43f5e"/><rect x="116" y="58" width="18" height="7" rx="3" fill="#f43f5e"/></g>
+    <g class="blink"><rect x="82" y="52" width="26" height="18" rx="8" fill="#f43f5e" opacity=".25"><animate attributeName="opacity" values=".15;.45;.15" dur="1.6s" repeatCount="indefinite"/></rect><rect x="112" y="52" width="26" height="18" rx="8" fill="#f43f5e" opacity=".25"><animate attributeName="opacity" values=".15;.45;.15" dur="1.6s" repeatCount="indefinite"/></rect><rect x="86" y="58" width="18" height="7" rx="3" fill="#ff4d6d"/><rect x="116" y="58" width="18" height="7" rx="3" fill="#ff4d6d"/></g>
     <path d="M92 76 L128 76" stroke="#374151" stroke-width="4" stroke-linecap="round"/>
     <polygon points="96,104 124,104 136,116 136,140 124,152 96,152 84,140 84,116" fill="#dc2626" stroke="#fff" stroke-width="3"/>
     <text x="110" y="133" font-size="13" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial">СТОП</text>
@@ -182,6 +234,8 @@ function sceneSVG(i) {
 function setScene(i) {
   if (sceneShown === i) return; sceneShown = i;
   $('scenery').innerHTML = sceneSVG(i);
+  if (typeof arenaFX !== 'undefined') arenaFX.ambient(AMB[i][0], AMB[i][1]);
+  $('particles').innerHTML = ''; return;
   const kind = ['p-dust', 'p-bubble', 'p-rain', 'p-ember'][i], n = i === 2 ? 34 : 16;
   $('particles').innerHTML = Array.from({ length: n }, () => `<span class="${kind}" style="left:${Math.random() * 100}%;animation-duration:${i === 2 ? .7 + Math.random() * .5 : 4 + Math.random() * 6}s;animation-delay:${-Math.random() * 8}s"></span>`).join('');
 }
@@ -268,14 +322,24 @@ function playResult(e) {
   if (L.ok) {
     Sound.zap();
     restart(pet, 'attack');
-    const orb = document.createElement('div'); orb.className = 'orb'; orb.style.setProperty('--dx', Math.max(120, dx) + 'px'); $('arena').appendChild(orb);
-    setTimeout(() => { orb.remove(); Sound.hit(); restart(boss, 'hit'); restart($('arena'), 'quake'); popup($('bossFx'), '−1 ❤', false); burst($('bossFx')); burst($('bossFx')); }, 520);
+    const from = arenaFX.at(pet, .45), to = arenaFX.at(boss, .5);
+    arenaFX.burst(from.x, from.y, { n: 14, colors: ['#fff6c2', '#ffd966'], g: 0, min: 40, max: 140 });
+    arenaFX.bolt(from, to, { dur: .5, arc: 50, onHit: p => { arenaFX.burst(p.x, p.y, { n: 46, colors: ['#ffffff', '#ffe066', '#ffb300', '#fb923c'], g: 300 }); arenaFX.ring(p.x, p.y, '#ffe066', 130, { width: 12 }); } });
+    setTimeout(() => { Sound.hit(); restart(boss, 'hit'); restart($('arena'), 'quake'); popup($('bossFx'), '−1 ❤', false); burst($('bossFx')); burst($('bossFx')); }, 520);
     setTimeout(() => restart(pet, 'happy'), 900);
     if (L.bossDown) {
-      setTimeout(() => { Sound.down(); boss.classList.add('down'); }, 1100);
+      setTimeout(() => {
+        Sound.down(); boss.classList.add('down');
+        const a = $('fxArena').getBoundingClientRect(), r = boss.getBoundingClientRect();
+        arenaFX.dissolve({ x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height }, BOSS_COLORS[Math.min(e.boss, 3)]);
+        arenaFX.ring(r.left - a.left + r.width / 2, r.bottom - a.top - 10, '#ffffff', 200, { flat: .3, width: 10, max: .9 });
+      }, 1100);
+      setTimeout(() => { const pp = arenaFX.at(pet, .55); arenaFX.spiral(pp.x, pp.y, { n: 90 }); }, 1500);
       setTimeout(() => {
         Sound.evolve();
         const rg = document.createElement('div'); rg.className = 'ring-fx'; $('petFx').appendChild(rg); setTimeout(() => rg.remove(), 1000);
+        const pp = arenaFX.at(pet, .55); arenaFX.flash('#fff8d6', .55); arenaFX.ring(pp.x, pp.y, '#ffe066', 220, { width: 16, max: .8 }); arenaFX.pillar(pp.x, pp.y + 60, { n: 70, colors: ['#fff6c2', '#ffd966', '#c084fc'] });
+        globalFX.confetti(L.final ? 240 : 110);
         saveCol(S.species, e.stage, L.final && S.me ? S.me.finishedAt : null);
         queueOverlay({ stage: e.stage, title: L.final ? 'Финальная эволюция!' : 'Эволюция!',
           text: L.final ? `Ваш питомец стал «${S.stageNames[e.stage]}». Все боссы побеждены!` : `Новая стадия: «${S.stageNames[e.stage]}». Питомец стал сильнее!` });
@@ -284,8 +348,9 @@ function playResult(e) {
   } else {
     Sound.roar();
     restart(boss, 'attack');
-    const w = document.createElement('div'); w.className = 'wave'; w.style.setProperty('--dx', Math.max(120, dx) + 'px'); $('arena').appendChild(w);
-    setTimeout(() => { w.remove(); Sound.miss(); restart(pet, 'hurt'); restart($('arena'), 'quake'); popup($('petFx'), L.timeout ? 'Время вышло!' : 'Промах!', true); }, 550);
+    const bf = arenaFX.at(boss, .45), pt = arenaFX.at(pet, .5);
+    arenaFX.bolt(bf, pt, { dur: .5, arc: 30, size: 12, colors: ['#ff4d6d', '#fb7185', '#7f1d1d', '#ffffff'], onHit: p => { arenaFX.burst(p.x, p.y, { n: 36, colors: ['#ff4d6d', '#fb7185', '#ffffff'], g: 300 }); arenaFX.smoke(p.x, p.y, 10, 'rgba(40,20,40,1)'); arenaFX.ring(p.x, p.y, '#ff4d6d', 110, { width: 10 }); } });
+    setTimeout(() => { Sound.miss(); restart(pet, 'hurt'); restart($('arena'), 'quake'); popup($('petFx'), L.timeout ? 'Время вышло!' : 'Промах!', true); }, 550);
   }
 }
 function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 1300); }
@@ -561,6 +626,11 @@ const Local = (() => {
   };
   return L;
 })();
+
+// ===================== ЭФФЕКТЫ (canvas) =====================
+const arenaFX = FX.create($('fxArena')), globalFX = FX.create($('fxGlobal'));
+const AMB = [['dust', ['rgba(226,232,240,.9)', 'rgba(255,236,179,.8)']], ['bubbles', ['rgba(186,230,253,.95)']], ['rain', ['rgba(165,205,255,.95)']], ['embers', ['#fb923c', '#f97316', '#fde047']]];
+const BOSS_COLORS = [['#d1d5db', '#9ca3af', '#f43f5e'], ['#c4b5fd', '#8b5cf6', '#facc15'], ['#94a3b8', '#fde047', '#e2e8f0'], ['#ef4444', '#f97316', '#fde047']];
 
 // ===================== КНОПКИ =====================
 function nameOrWarn() { const n = $('nameInput').value.trim(); if (!n) { toast('Введите имя'); $('nameInput').focus(); return null; } localStorage.setItem(LS.name, n); return n; }
