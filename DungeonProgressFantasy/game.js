@@ -14,105 +14,130 @@ let arenaDuelId = null, shownQ = null, revealShown = null, overlayQueue = [], ov
 
 // ================= ГЕРОЙ (SVG, меняется по ступени 0–5) =================
 let gid = 0;
-function heroSVG(stage, hue = 190, opts = {}) {
-  const id = 'n' + (++gid);
+function heroSVG(stage, hue = 210, opts = {}) {
+  const id = 'h' + (++gid);
   const s = Math.max(0, Math.min(5, stage | 0));
+  const OL = '#1a1222';
+  const auraCol = s >= 5 ? '#ffe9a8' : s === 4 ? '#bfe3ff' : '#7fd3ff';
+  const metal = s >= 5 ? `url(#${id}gold)` : s === 4 ? `url(#${id}mith)` : `url(#${id}steel)`;
+  const metalD = s >= 5 ? '#8a5a00' : s === 4 ? '#6b7f99' : '#4b5b66';
   const still = opts.still;
-  const C = `hsl(${hue},100%,62%)`;               // неоновый цвет игрока
-  const CL = `hsl(${hue},100%,82%)`;
-  const A = s >= 5 ? '#ff4fd8' : s >= 4 ? '#ffd23f' : s >= 3 ? '#7df9ff' : C;  // акцент ступени
-  const DK = '#0b0a18', DK2 = '#15132b';
-  const anim = (attr, vals, dur, extra = '') => still ? '' : `<animate attributeName="${attr}" values="${vals}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`;
-  const rot = (vals, dur) => still ? '' : `<animateTransform attributeName="transform" type="rotate" values="${vals}" dur="${dur}s" repeatCount="indefinite"/>`;
-  const edge = (w = 1.8, col = C) => `fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-  let g = `<svg viewBox="0 0 160 190" overflow="visible" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Кибер-рыцарь, ступень ${s}">
+  const anim = (attr, vals, dur) => still ? '' : `<animate attributeName="${attr}" values="${vals}" dur="${dur}s" repeatCount="indefinite"/>`;
+  let g = `<svg viewBox="0 0 160 190" overflow="visible" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Герой, ступень ${s}">
   <defs>
-    <filter id="${id}glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="${id}soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
-    <linearGradient id="${id}body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2550"/><stop offset=".6" stop-color="${DK2}"/><stop offset="1" stop-color="${DK}"/></linearGradient>
-    <linearGradient id="${id}blade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${A}" stop-opacity=".2"/><stop offset=".35" stop-color="${A}"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".65" stop-color="${A}"/><stop offset="1" stop-color="${A}" stop-opacity=".2"/></linearGradient>
-    <linearGradient id="${id}wing" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${A}" stop-opacity=".9"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></linearGradient>
-    <radialGradient id="${id}core"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${A}"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></radialGradient>
-    <radialGradient id="${id}floor"><stop offset="0" stop-color="${A}" stop-opacity=".55"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0bd"/><stop offset="1" stop-color="#e9a979"/></linearGradient>
+    <linearGradient id="${id}tun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},32%,46%)"/><stop offset="1" stop-color="hsl(${hue},34%,24%)"/></linearGradient>
+    <linearGradient id="${id}mith" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#e3ecf8"/><stop offset=".75" stop-color="#a9bfd9"/><stop offset="1" stop-color="#6b819c"/></linearGradient>
+    <linearGradient id="${id}light" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff8dc"/><stop offset=".6" stop-color="#ffffff"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>
+    <linearGradient id="${id}steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#c9d6de"/><stop offset=".7" stop-color="#8496a3"/><stop offset="1" stop-color="#4f606c"/></linearGradient>
+    <linearGradient id="${id}gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8cc"/><stop offset=".35" stop-color="#ffd24a"/><stop offset=".75" stop-color="#d1900f"/><stop offset="1" stop-color="#7a4b00"/></linearGradient>
+    <linearGradient id="${id}leat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f5c38"/><stop offset="1" stop-color="#4e2f1c"/></linearGradient>
+    <linearGradient id="${id}pants" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3c52"/><stop offset="1" stop-color="#2b2231"/></linearGradient>
+    <linearGradient id="${id}blade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fb1bc"/><stop offset=".45" stop-color="#ffffff"/><stop offset=".55" stop-color="#dfe8ee"/><stop offset="1" stop-color="#7d8f9b"/></linearGradient>
+    <linearGradient id="${id}wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98b5e"/><stop offset="1" stop-color="#7a5434"/></linearGradient>
+    <linearGradient id="${id}magic" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe3ff"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#38b6ff"/></linearGradient>
+    <linearGradient id="${id}fire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffc23d"/><stop offset=".8" stop-color="#ff6a1a"/><stop offset="1" stop-color="#e0301a"/></linearGradient>
+    <linearGradient id="${id}cape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s >= 5 ? '#1d2a5c' : s === 4 ? '#7a1626' : `hsl(${hue},22%,${s >= 2 ? 30 : 26}%)`}"/><stop offset="1" stop-color="${s >= 5 ? '#0a1030' : s === 4 ? '#3a0710' : `hsl(${hue},25%,12%)`}"/></linearGradient>
+    <radialGradient id="${id}aura"><stop offset="0" stop-color="${auraCol}" stop-opacity=".7"/><stop offset=".6" stop-color="${auraCol}" stop-opacity=".18"/><stop offset="1" stop-color="${auraCol}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${id}shade" cx=".5" cy=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
   </defs>
-  <ellipse cx="80" cy="178" rx="58" ry="12" fill="url(#${id}floor)"/>
-  <g filter="url(#${id}glow)"><ellipse cx="80" cy="178" rx="40" ry="7" ${edge(1.6, A)} stroke-dasharray="${s >= 3 ? '10 6' : '200 0'}">${s >= 3 ? anim('stroke-dashoffset', '0;-32', 1.4) : ''}</ellipse></g>`;
-  // орбитальные кольца
-  if (s >= 3) g += `<g filter="url(#${id}glow)" opacity=".85">
-      <ellipse cx="80" cy="104" rx="62" ry="16" ${edge(1.4, A)} stroke-dasharray="40 14 4 14" transform="rotate(-18 80 104)">${anim('stroke-dashoffset', '0;-144', 3)}</ellipse>
-      ${s >= 4 ? `<ellipse cx="80" cy="104" rx="56" ry="13" ${edge(1.2, CL)} stroke-dasharray="22 18" transform="rotate(22 80 104)">${anim('stroke-dashoffset', '0;80', 2.4)}</ellipse>` : ''}</g>`;
+  <ellipse cx="80" cy="178" rx="46" ry="8" fill="url(#${id}shade)"/>`;
+  // рунный круг под ногами
+  if (s >= 3) g += `<ellipse cx="80" cy="176" rx="52" ry="11" fill="none" stroke="${auraCol}" stroke-width="2" stroke-dasharray="6 5 2 5" opacity=".9">${anim('stroke-dashoffset', '0;-36', 2)}</ellipse>
+    <ellipse cx="80" cy="176" rx="40" ry="8" fill="none" stroke="${auraCol}" stroke-width="1" opacity=".6" stroke-dasharray="2 4">${anim('stroke-dashoffset', '0;24', 3)}</ellipse>`;
+  if (s >= 3) g += `<ellipse class="aura" cx="80" cy="104" rx="70" ry="82" fill="url(#${id}aura)"/>`;
   g += `<g class="${still ? '' : 'idle'}">`;
-  // крылья света
-  if (s >= 5) {
-    const wing = dir => `<g transform="translate(80 84) scale(${dir} 1)">${[0, 1, 2, 3, 4].map(i => `<path d="M-4 ${i * 4} L${-40 - i * 10} ${-34 + i * 14} L${-46 - i * 11} ${-28 + i * 16} L-6 ${6 + i * 4}Z" fill="url(#${id}wing)" opacity="${.9 - i * .12}">${anim('opacity', `${.9 - i * .12};${.5 - i * .06};${.9 - i * .12}`, 1.2 + i * .2)}</path>`).join('')}</g>`;
-    g += `<g filter="url(#${id}glow)">${wing(1)}${wing(-1)}</g>`;
+  // ореол света
+  if (s >= 5) g += `<circle cx="82" cy="50" r="34" fill="url(#${id}aura)">${anim('r', '32;38;32', 2.4)}</circle>
+    <g stroke="#fff3c4" stroke-width="1.5" opacity=".7">${Array.from({ length: 12 }, (_, i) => { const a = i * 30 * Math.PI / 180; return `<path d="M${82 + Math.cos(a) * 26} ${50 + Math.sin(a) * 26} L${82 + Math.cos(a) * 40} ${50 + Math.sin(a) * 40}"/>`; }).join('')}${still ? '' : '<animateTransform attributeName="transform" type="rotate" values="0 82 50;360 82 50" dur="24s" repeatCount="indefinite"/>'}</g>`;
+  // плащ
+  if (true) {
+    const c1 = 'M56 78 L104 78 C110 110 118 140 124 170 C110 166 100 172 88 168 C78 172 66 166 52 170 C50 140 50 108 56 78Z';
+    const c2 = 'M56 78 L104 78 C112 108 122 136 130 164 C116 162 104 170 90 166 C78 170 64 164 48 168 C48 138 50 108 56 78Z';
+    g += `<path d="${c1}" fill="url(#${id}cape)" stroke="${OL}" stroke-width="2">${still ? '' : `<animate attributeName="d" values="${c1};${c2};${c1}" dur="2.4s" repeatCount="indefinite"/>`}</path>
+      <path d="M74 84 C76 120 76 150 74 166 M90 84 C94 118 98 146 104 166" stroke="rgba(0,0,0,.25)" stroke-width="2" fill="none"/>
+      ${s === 4 ? `<path d="M52 170 C66 166 78 172 88 168 C100 172 110 166 124 170" stroke="#d4a017" stroke-width="2.5" fill="none"/>` : ''}
+      ${s >= 5 ? [[70, 110], [92, 128], [80, 150], [108, 150], [62, 140], [98, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#e8f0ff">${anim('opacity', '.3;1;.3', 1.5 + x / 80)}</circle>`).join('') : ''}`;
   }
-  // реактивный ранец
-  if (s >= 4) g += `<g><rect x="54" y="84" width="14" height="30" rx="4" fill="url(#${id}body)" stroke="${A}" stroke-width="1.5"/>
-    <path d="M56 114 L66 114 L61 ${still ? 132 : 128}Z" fill="${A}" filter="url(#${id}glow)">${anim('d', 'M56 114 L66 114 L61 128Z;M56 114 L66 114 L61 138Z;M56 114 L66 114 L61 128Z', .25)}</path></g>`;
   // ноги
-  g += `<path d="M64 126 L60 158 L72 160 L77 128Z" fill="url(#${id}body)" stroke="${C}" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M84 128 L86 160 L98 158 L95 126Z" fill="url(#${id}body)" stroke="${C}" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M56 158 L74 158 L78 170 L54 170Z" fill="${DK}" stroke="${C}" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M84 158 L100 158 L106 170 L82 170Z" fill="${DK}" stroke="${C}" stroke-width="1.8" stroke-linejoin="round"/>
-    <g filter="url(#${id}glow)"><path d="M57 166 L76 166 M85 166 L104 166" ${edge(1.5, A)}/>${s >= 1 ? `<path d="M63 140 L74 141 M87 141 L97 140" ${edge(1.4, A)}/>` : ''}</g>`;
-  // энергощит или рука
+  const boot = s >= 4 ? `url(#${id}gold)` : s >= 1 ? `url(#${id}steel)` : `url(#${id}leat)`;
+  g += `<path d="M66 128 L64 160 L76 160 L78 128Z" fill="url(#${id}pants)" stroke="${OL}" stroke-width="2"/>
+    <path d="M84 128 L84 160 L96 160 L96 128Z" fill="url(#${id}pants)" stroke="${OL}" stroke-width="2"/>
+    <path d="M60 158 L78 158 L80 172 Q70 176 58 172Z" fill="${boot}" stroke="${OL}" stroke-width="2"/>
+    <path d="M82 158 L98 158 L104 172 Q92 176 82 172Z" fill="${boot}" stroke="${OL}" stroke-width="2"/>`;
+  if (s >= 1) g += `<ellipse cx="71" cy="146" rx="7" ry="6" fill="${metal}" stroke="${OL}" stroke-width="1.5"/><ellipse cx="90" cy="146" rx="7" ry="6" fill="${metal}" stroke="${OL}" stroke-width="1.5"/>`;
+  // щит или задняя рука
   if (s >= 1) {
-    const hex = 'M0 -24 L21 -12 L21 12 L0 24 L-21 12 L-21 -12Z';
-    g += `<g transform="translate(44 108)"><path d="${hex}" fill="${A}" fill-opacity=".12" stroke="${A}" stroke-width="2" filter="url(#${id}glow)">${anim('fill-opacity', '.08;.22;.08', 2)}</path>
-      <path d="M0 -16 L14 -8 L14 8 L0 16 L-14 8 L-14 -8Z" ${edge(1, CL)} opacity=".7"/>
-      <path d="M-21 0 L21 0 M0 -24 L0 24" stroke="${A}" stroke-width=".8" opacity=".5"/></g>`;
-  } else g += `<path d="M58 84 L50 106 L54 118" fill="none" stroke="${C}" stroke-width="7" stroke-linecap="round" opacity=".35"/><path d="M58 84 L50 106 L54 118" ${edge(2.4, C)} filter="url(#${id}glow)"/>`;
-  // торс
-  g += `<path d="M58 76 L102 76 L106 100 L98 128 L62 128 L54 100Z" fill="url(#${id}body)" stroke="${C}" stroke-width="2" stroke-linejoin="round"/>
-    <g filter="url(#${id}glow)"><path d="M66 82 L80 92 L94 82" ${edge(1.4, C)}/><path d="M62 118 L98 118" ${edge(1.6, A)}/>
-    ${s >= 1 ? `<path d="M60 96 L68 104 L68 116 M100 96 L92 104 L92 116" ${edge(1.2, CL)}/>` : ''}</g>
-    <circle cx="80" cy="100" r="${s >= 1 ? 9 : 6}" fill="url(#${id}core)">${anim('r', s >= 1 ? '8;11;8' : '5;7;5', 1.4)}</circle>
-    <circle cx="80" cy="100" r="${s >= 1 ? 6 : 4}" ${edge(1.5, '#fff')}/>`;
-  // наплечники и пушка
-  if (s >= 1) g += `<path d="M46 72 L64 68 L68 84 L50 90Z" fill="${DK2}" stroke="${C}" stroke-width="1.8" stroke-linejoin="round"/><path d="M50 78 L64 74" ${edge(1.2, A)} filter="url(#${id}glow)"/>`;
-  if (s >= 3) g += `<g><rect x="44" y="58" width="22" height="8" rx="2" fill="${DK}" stroke="${C}" stroke-width="1.5" transform="rotate(-12 55 62)"/>
-    <circle cx="44" cy="64" r="3" fill="${A}" filter="url(#${id}glow)">${anim('opacity', '.4;1;.4', .9)}</circle></g>`;
+    g += `<g transform="translate(46 108)"><circle r="21" fill="${metal}" stroke="${OL}" stroke-width="2.5"/>
+      <circle r="15" fill="url(#${id}tun)" stroke="${metalD}" stroke-width="2"/>
+      ${[0, 60, 120, 180, 240, 300].map(a => `<circle cx="${Math.cos(a * Math.PI / 180) * 18}" cy="${Math.sin(a * Math.PI / 180) * 18}" r="1.6" fill="${s >= 4 ? '#fff3b0' : '#e8eef2'}" stroke="${OL}" stroke-width=".6"/>`).join('')}
+      <path d="M0 -10 L3 -3 L10 -3 L4.5 1.8 L6.5 9 L0 4.8 L-6.5 9 L-4.5 1.8 L-10 -3 L-3 -3Z" fill="${s >= 4 ? '#fff3b0' : '#f1f5f9'}" stroke="${OL}" stroke-width="1"/>
+      <path d="M-14 -10 A18 18 0 0 1 4 -18" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6"/></g>`;
+  } else g += `<path d="M54 84 C46 96 46 110 50 118" stroke="${OL}" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M54 84 C46 96 46 110 50 118" stroke="url(#${id}skin)" stroke-width="8" stroke-linecap="round" fill="none"/>`;
+  // туловище
+  g += `<path d="M56 76 Q80 68 104 76 L106 130 Q80 136 54 130Z" fill="url(#${id}tun)" stroke="${OL}" stroke-width="2.5"/>`;
+  if (s >= 1) {
+    g += `<path d="M58 80 Q80 73 102 80 L101 116 Q80 122 59 116Z" fill="${metal}" stroke="${OL}" stroke-width="2"/>
+      <path d="M60 96 Q80 101 100 96 M61 107 Q80 112 99 107" stroke="${metalD}" stroke-width="1.6" fill="none"/>
+      <path d="M66 82 Q72 80 76 81 L74 94 Q68 92 64 90Z" fill="#fff" opacity=".45"/>
+      ${[[64, 84], [96, 84], [64, 113], [96, 113]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="${s >= 4 ? '#fff3b0' : '#eef3f6'}" stroke="${OL}" stroke-width=".6"/>`).join('')}`;
+    if (s >= 2) g += `<path d="M80 84 L84 92 L80 100 L76 92Z" fill="hsl(${hue},80%,60%)" stroke="${OL}" stroke-width="1.2"/>`;
+    if (s >= 4) g += `<path d="M60 88 C66 84 70 92 76 88 M84 88 C90 92 94 84 100 88" stroke="#fff3b0" stroke-width="1.4" fill="none"/>`;
+  } else g += `<path d="M66 80 L80 96 L94 80" stroke="hsl(${hue},55%,25%)" stroke-width="2" fill="none"/><path d="M80 96 L80 128" stroke="hsl(${hue},55%,25%)" stroke-width="1.5"/>`;
+  // пояс
+  g += `<path d="M54 118 Q80 124 106 118 L106 127 Q80 133 54 127Z" fill="url(#${id}leat)" stroke="${OL}" stroke-width="2"/>
+    <rect x="74" y="117" width="12" height="11" rx="2" fill="${s >= 4 ? '#ffd966' : '#d6a92a'}" stroke="${OL}" stroke-width="1.5"/><rect x="77.5" y="120" width="5" height="5" rx="1" fill="none" stroke="${OL}" stroke-width="1.2"/>
+    <rect x="58" y="124" width="10" height="11" rx="3" fill="url(#${id}leat)" stroke="${OL}" stroke-width="1.5"/>`;
+  if (s >= 3) g += `<circle cx="80" cy="92" r="3.5" fill="${auraCol}" opacity=".9">${anim('r', '2.5;5;2.5', 1.6)}</circle>`;
+  // наплечники
+  if (s >= 1) g += `<path d="M44 80 Q50 66 66 72 L64 88 Q52 90 44 80Z" fill="${metal}" stroke="${OL}" stroke-width="2"/><path d="M47 80 Q53 72 63 75" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/>`;
   // голова
-  g += `<path d="M72 64 L88 64 L86 76 L74 76Z" fill="${DK}" stroke="${C}" stroke-width="1.4"/>`;
-  if (s === 0) {
-    g += `<path d="M60 52 C60 30 100 28 102 50 C104 64 96 72 80 72 C68 72 60 64 60 52Z" fill="#1d1a33" stroke="${C}" stroke-width="2"/>
-      <path d="M58 54 C54 34 70 22 86 24 C100 26 108 38 104 54 C100 44 92 38 80 38 C70 38 62 44 58 54Z" fill="${DK2}" stroke="${C}" stroke-width="2"/>
-      <g filter="url(#${id}glow)"><rect x="76" y="47" width="26" height="8" rx="4" fill="${A}" opacity=".9"/><path d="M86 62 L96 61" ${edge(1.5, CL)}/></g>`;
-  } else {
-    g += `<path d="M60 52 C58 26 104 24 104 50 C106 66 96 74 80 74 C66 74 60 66 60 52Z" fill="url(#${id}body)" stroke="${C}" stroke-width="2.2"/>
-      <path d="M64 38 C72 30 90 28 100 36" ${edge(1.2, CL)} opacity=".6"/>
-      <g filter="url(#${id}glow)"><path d="M72 50 L104 48 L104 54 L72 56Z" fill="${A}">${anim('opacity', '1;.6;1;1;1', 2.6)}</path>
-      <path d="M88 56 L88 68" ${edge(2, A)}/></g>`;
-    if (s >= 2) g += `<g filter="url(#${id}glow)"><path d="M66 32 L58 12" ${edge(1.6, C)}/><circle cx="58" cy="11" r="2.6" fill="${A}">${anim('opacity', '.3;1;.3', 1)}</circle></g>`;
-    if (s >= 4) g += `<path d="M70 28 L80 10 L90 28" fill="${DK2}" stroke="${A}" stroke-width="2" filter="url(#${id}glow)"/>`;
+  g += `<rect x="74" y="62" width="12" height="12" rx="4" fill="url(#${id}skin)" stroke="${OL}" stroke-width="2"/>
+    <path d="M62 50 C62 30 98 28 100 48 C102 62 96 72 82 74 C70 74 62 66 62 50Z" fill="url(#${id}skin)" stroke="${OL}" stroke-width="2.5"/>
+    <ellipse cx="66" cy="54" rx="4" ry="6" fill="url(#${id}skin)" stroke="${OL}" stroke-width="2"/>`;
+  const eyeC = s >= 5 ? '#ffb300' : s >= 3 ? '#1f8fbf' : '#3b2a1e';
+  g += `<g class="${still ? '' : 'blink'}"><ellipse cx="84" cy="52" rx="4.2" ry="5" fill="#fff" stroke="${OL}" stroke-width="1.2"/><ellipse cx="95" cy="52" rx="3.6" ry="4.6" fill="#fff" stroke="${OL}" stroke-width="1.2"/>
+    <circle cx="85.5" cy="53" r="2.6" fill="${eyeC}"/><circle cx="96" cy="53" r="2.3" fill="${eyeC}"/><circle cx="86.4" cy="51.8" r="1" fill="#fff"/><circle cx="96.8" cy="51.8" r=".9" fill="#fff"/></g>
+    <path d="M79 44 L89 46 M92 46 L99 44" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M98 56 L101 61 L97 62" stroke="#c98a5e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M86 66 Q91 69 96 65" stroke="#7a3d23" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="80" cy="61" rx="3.5" ry="2" fill="#ff8a8a" opacity=".35"/>`;
+  if (s === 0) g += `<path d="M56 58 C50 30 70 16 88 18 C104 20 112 34 108 50 L104 48 C100 36 92 30 82 32 C72 34 64 44 62 58 C60 66 62 72 66 76 L58 74 C55 70 55 64 56 58Z" fill="url(#${id}cape)" stroke="${OL}" stroke-width="2.5"/>
+    <path d="M66 30 C74 24 88 22 98 28" stroke="rgba(255,255,255,.15)" stroke-width="2" fill="none"/><circle cx="64" cy="78" r="4" fill="#c9a227" stroke="${OL}" stroke-width="1.5"/>`;
+  else if (s < 4) g += `<path d="M58 50 C56 24 104 22 104 46 L104 48 L94 46 L92 38 C84 34 74 36 66 42 L62 52Z" fill="${metal}" stroke="${OL}" stroke-width="2.5"/>
+    <path d="M90 36 L92 52 L95 52 L94 36Z" fill="${metal}" stroke="${OL}" stroke-width="1.5"/><path d="M64 36 C72 28 86 28 94 32" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>
+    ${s >= 2 ? `<path d="M80 26 C78 16 86 10 94 12 C88 14 86 20 86 26Z" fill="hsl(${hue},75%,55%)" stroke="${OL}" stroke-width="1.5"/>` : ''}`;
+  else {
+    g += `<path d="M58 50 C56 22 104 20 104 46 L104 48 L94 46 L92 38 C84 34 74 36 66 42 L62 52Z" fill="${metal}" stroke="${OL}" stroke-width="2.5"/>
+      <path d="M90 36 L92 52 L95 52 L94 36Z" fill="${metal}" stroke="${OL}" stroke-width="1.5"/>
+      <path d="M60 40 C50 34 44 24 46 14 C52 22 58 26 64 30Z" fill="#fff3b0" stroke="${OL}" stroke-width="1.5"/><path d="M60 44 C48 42 40 34 38 26 C46 30 54 34 62 36Z" fill="#fff3b0" stroke="${OL}" stroke-width="1.5"/>`;
+    if (s === 4) g += `<path d="M64 34 C56 22 50 12 52 2 C58 10 62 18 70 26Z" fill="#ffffff" stroke="${OL}" stroke-width="1.5"/><path d="M62 38 C52 30 44 22 42 12 C50 18 56 24 66 30Z" fill="#e8f0ff" stroke="${OL}" stroke-width="1.5"/>`;
+    else g += `<path d="M64 30 L66 12 L74 24 L80 6 L86 24 L94 12 L96 30Z" fill="url(#${id}gold)" stroke="${OL}" stroke-width="2"/>
+      <circle cx="80" cy="18" r="3" fill="#e5484d" stroke="${OL}" stroke-width="1"/><circle cx="68" cy="23" r="2" fill="#4cc9f0"/><circle cx="92" cy="23" r="2" fill="#36c275"/>
+      <path d="M80 6 L80 0" stroke="#fff3b0" stroke-width="2">${anim('opacity', '0;1;0', 1.2)}</path>`;
   }
-  if (s >= 5) g += `<g filter="url(#${id}glow)"><ellipse cx="82" cy="14" rx="22" ry="5" ${edge(2.2, '#fff')}>${anim('ry', '5;6.5;5', 1.6)}</ellipse><ellipse cx="82" cy="14" rx="22" ry="5" ${edge(5, A)} opacity=".4"/></g>`;
-  // рука с оружием (вращается при атаке, плечо в точке 99,82)
-  let len = 30, w = 3, col = C;
-  if (s >= 2) { len = 62; w = 4; col = A; }
-  if (s >= 5) { len = 72; w = 6; }
+  // рука с мечом (группа .arm вращается при атаке)
+  let len = 40, blade = `url(#${id}wood)`, glow = '', width = 4;
+  if (s >= 2) { len = 62; blade = `url(#${id}blade)`; width = 4.5; }
+  if (s >= 3) { blade = `url(#${id}magic)`; glow = '#4cc9f0'; }
+  if (s >= 5) { len = 72; blade = `url(#${id}light)`; glow = '#fff3b0'; width = 5; }
   g += `<g class="arm">
-    <path d="M98 80 L110 96 L114 112" fill="none" stroke="${DK}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M98 80 L110 96 L114 112" ${edge(2, C)}/>
-    <circle cx="114" cy="114" r="6" fill="${DK}" stroke="${C}" stroke-width="2"/>
-    <g transform="translate(114 114) rotate(34)">
-      <rect x="-3" y="-2" width="6" height="16" rx="2" fill="${DK2}" stroke="${C}" stroke-width="1.4"/>
-      <rect x="-9" y="-5" width="18" height="5" rx="2" fill="${DK}" stroke="${A}" stroke-width="1.4"/>
-      <g filter="url(#${id}glow)">
-        <rect x="${-w - 4}" y="${-len - 4}" width="${(w + 4) * 2}" height="${len}" rx="${w + 4}" fill="${col}" opacity=".25" filter="url(#${id}soft)"/>
-        <rect x="${-w}" y="${-len - 4}" width="${w * 2}" height="${len}" rx="${w}" fill="url(#${id}blade)">${s >= 5 ? anim('width', `${w * 2};${w * 2 + 2};${w * 2}`, .15) : ''}</rect>
-        <rect x="-1" y="${-len - 2}" width="2" height="${len - 4}" rx="1" fill="#fff"/>
-      </g>
-      ${s >= 3 ? `<path d="M-${w} ${-len * .35} L${w} ${-len * .45} M-${w} ${-len * .6} L${w} ${-len * .7}" stroke="#fff" stroke-width="1" opacity=".8">${anim('opacity', '.2;1;.2', .8)}</path>` : ''}
-    </g></g>`;
-  // дрон-помощник
-  if (s >= 3) g += `<g>${still ? '' : `<animateTransform attributeName="transform" type="translate" values="0 0;4 -6;0 0" dur="2.2s" repeatCount="indefinite"/>`}
-    <ellipse cx="28" cy="48" rx="11" ry="7" fill="${DK2}" stroke="${C}" stroke-width="1.6"/>
-    <circle cx="31" cy="48" r="3" fill="${A}" filter="url(#${id}glow)">${anim('opacity', '.4;1;.4', 1.2)}</circle>
-    <path d="M17 44 L10 40 M39 44 L46 40" ${edge(1.2, C)}/><path d="M28 55 L28 62" stroke="${A}" stroke-width="1" stroke-dasharray="2 2" opacity=".7"/></g>`;
-  // цифровые частицы
-  if (s >= 2) g += `<g fill="${A}" filter="url(#${id}glow)">${[[20, 96], [140, 70], [132, 140], [26, 150], [118, 30]].map(([x, y], i) => `<rect class="spark" x="${x}" y="${y}" width="3" height="3" style="animation-delay:${-i * .4}s"/>`).join('')}</g>`;
+    <path d="M98 82 C106 92 110 102 112 112" stroke="${OL}" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M98 82 C106 92 110 102 112 112" stroke="${s >= 1 ? metal : `url(#${id}skin)`}" stroke-width="9" stroke-linecap="round" fill="none"/>
+    ${s >= 1 ? `<path d="M100 76 Q112 70 116 84 L108 92 Q100 88 100 76Z" fill="${metal}" stroke="${OL}" stroke-width="2"/>` : ''}
+    <circle cx="113" cy="114" r="7" fill="${s >= 1 ? (s >= 4 ? `url(#${id}gold)` : '#6b5a4a') : `url(#${id}skin)`}" stroke="${OL}" stroke-width="2"/>
+    <g transform="translate(113 114) rotate(36)">`;
+  if (glow) g += `<path d="M${-width - 5} 0 L${-width - 5} ${-len + 6} L0 ${-len - 8} L${width + 5} ${-len + 6} L${width + 5} 0Z" fill="${glow}" opacity=".3">${anim('opacity', '.2;.45;.2', 1.2)}</path>`;
+  if (false) g += `<path d="M-7 ${-len + 14} C-10 ${-len - 6} -2 ${-len - 18} 0 ${-len - 26} C3 ${-len - 14} 10 ${-len - 6} 7 ${-len + 14}Z" fill="#ffd966" opacity=".85">${anim('d', `M-7 ${-len + 14} C-10 ${-len - 6} -2 ${-len - 18} 0 ${-len - 26} C3 ${-len - 14} 10 ${-len - 6} 7 ${-len + 14}Z;M-7 ${-len + 14} C-12 ${-len - 4} 2 ${-len - 16} -2 ${-len - 30} C6 ${-len - 16} 10 ${-len - 2} 7 ${-len + 14}Z;M-7 ${-len + 14} C-10 ${-len - 6} -2 ${-len - 18} 0 ${-len - 26} C3 ${-len - 14} 10 ${-len - 6} 7 ${-len + 14}Z`, .5)}</path>`;
+  g += `<path d="M${-width} -4 L${-width} ${-len + 8} L0 ${-len} L${width} ${-len + 8} L${width} -4Z" fill="${blade}" stroke="${OL}" stroke-width="1.8"/>`;
+  if (s >= 2) g += `<path d="M0 -8 L0 ${-len + 12}" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/>`;
+  if (s >= 3) g += `<g fill="#fff" opacity=".9">${[18, 30, 42].map(y => `<rect x="-1.2" y="${-y}" width="2.4" height="4" rx="1">${anim('opacity', '.3;1;.3', 1 + y / 40)}</rect>`).join('')}</g>`;
+  g += `<path d="M-13 -5 Q0 -9 13 -5 L13 0 Q0 -3 -13 0Z" fill="${s >= 2 ? `url(#${id}gold)` : '#6d4c41'}" stroke="${OL}" stroke-width="1.6"/>
+    <rect x="-2.8" y="0" width="5.6" height="13" rx="2" fill="#4e342e" stroke="${OL}" stroke-width="1.4"/>
+    <path d="M-2.8 4 L2.8 3 M-2.8 8 L2.8 7" stroke="#8d6e63" stroke-width="1"/>
+    <circle cx="0" cy="15" r="3.4" fill="${s >= 3 ? auraCol : '#d6a92a'}" stroke="${OL}" stroke-width="1.4"/></g></g>`;
+  // искорки
+  if (s >= 3) g += `<g fill="${auraCol}">${[[26, 70], [134, 60], [20, 126], [140, 120], [80, 14], [112, 30]].map(([x, y], i) => `<path class="spark" d="M${x} ${y - 5} L${x + 1.2} ${y - 1.2} L${x + 5} ${y} L${x + 1.2} ${y + 1.2} L${x} ${y + 5} L${x - 1.2} ${y + 1.2} L${x - 5} ${y} L${x - 1.2} ${y - 1.2}Z" style="animation-delay:${-i * .37}s"/>`).join('')}</g>`;
   g += `</g></svg>`;
   return g;
 }
@@ -251,11 +276,11 @@ function attack(fromCol, toCol, dmg, crit) {
     const f = toCol.querySelector('.fighter'), tsp = toCol.querySelector('.sprite');
     f.classList.remove('shake'); tsp.classList.remove('hurt'); void f.offsetWidth; f.classList.add('shake'); tsp.classList.add('hurt');
     const fx = toCol.querySelector('.fx');
-    fx.insertAdjacentHTML('beforeend', `<svg class="slash" viewBox="0 0 100 60"><path d="M4 50 L30 22 L44 36 L70 8 L96 20" stroke="${crit ? '#ff4fd8' : '#7df9ff'}" stroke-width="8" fill="none" stroke-linejoin="bevel" opacity=".5"/><path d="M4 50 L30 22 L44 36 L70 8 L96 20" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="bevel"/></svg>`);
+    fx.insertAdjacentHTML('beforeend', `<svg class="slash" viewBox="0 0 100 60"><path d="M5 55 Q50 -10 95 10" stroke="${crit ? '#ffd966' : '#fff'}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M10 58 Q52 0 92 22" stroke="${crit ? '#ff8c1a' : '#ff5a5f'}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`);
     const pt = arenaFX.at(toCol.querySelector('.sprite'), .45);
-    arenaFX.burst(pt.x, pt.y, { n: crit ? 60 : 34, colors: crit ? ['#ffffff', '#ff4fd8', '#ffd23f', '#7df9ff'] : ['#ffffff', '#7df9ff', '#b388ff'], dir: fromCol.id === 'colMe' ? 0 : Math.PI, spread: 1.3, max: crit ? 560 : 420 });
-    arenaFX.ring(pt.x, pt.y, crit ? '#ff4fd8' : '#7df9ff', crit ? 170 : 100, { width: crit ? 14 : 8 });
-    if (crit) { arenaFX.flash('#ff4fd8', .22); arenaFX.ring(pt.x, pt.y + 60, '#ffd23f', 220, { flat: .25, width: 10, max: .8 }); const ab = $('arenaBox'); ab.classList.remove('quake'); void ab.offsetWidth; ab.classList.add('quake'); }
+    arenaFX.burst(pt.x, pt.y, { n: crit ? 60 : 34, colors: crit ? ['#fff6c2', '#ffd966', '#bfe3ff', '#ffffff'] : ['#ffffff', '#ffe9a8', '#d9c7a0'], dir: fromCol.id === 'colMe' ? 0 : Math.PI, spread: 1.3, max: crit ? 560 : 420 });
+    arenaFX.ring(pt.x, pt.y, crit ? '#ffd966' : '#ffffff', crit ? 160 : 90, { width: crit ? 14 : 8 });
+    if (crit) { arenaFX.flash('#fff8e0', .3); arenaFX.ring(pt.x, pt.y + 60, '#ff8c1a', 220, { flat: .25, width: 10, max: .8 }); const ab = $('arenaBox'); ab.classList.remove('quake'); void ab.offsetWidth; ab.classList.add('quake'); }
     fx.insertAdjacentHTML('beforeend', `<div class="dmg ${crit ? 'crit' : ''}">${crit ? 'КРИТ! ' : ''}-${dmg - (crit ? 0 : 0)}</div>`);
     setTimeout(() => { fx.innerHTML = ''; }, 1300);
   }, 220);
@@ -264,7 +289,7 @@ function trap(col) {
   const sp = col.querySelector('.spikes'); sp.classList.remove('on'); void sp.offsetWidth; sp.classList.add('on');
   Sound.trap();
   const tp = arenaFX.at(col.querySelector('.fighter'), .95);
-  arenaFX.burst(tp.x, tp.y, { n: 24, colors: ['#ff3860', '#ff8fa3', '#ffffff'], dir: -Math.PI / 2, spread: .9, min: 160, max: 380 });
+  arenaFX.burst(tp.x, tp.y, { n: 24, colors: ['#cfd8dc', '#90a4ae', '#ffffff'], dir: -Math.PI / 2, spread: .9, min: 160, max: 380 });
   arenaFX.smoke(tp.x, tp.y - 10, 8);
   const fx = col.querySelector('.fx');
   fx.insertAdjacentHTML('beforeend', `<div class="dmg small">Ловушка -10</div>`);
@@ -287,7 +312,7 @@ function holdArena(won) {
     loserCol.querySelector('.sprite').classList.add('ko'); winCol.querySelector('.sprite').classList.add('victory');
     const lp = arenaFX.at(loserCol.querySelector('.sprite'), .8), wp = arenaFX.at(winCol.querySelector('.sprite'), .95);
     arenaFX.smoke(lp.x, lp.y, 14); arenaFX.burst(lp.x, lp.y, { n: 20, colors: ['#9aa3ad', '#cfd8dc'], g: 300 });
-    arenaFX.pillar(wp.x, wp.y, { colors: ['#7df9ff', '#ffffff', '#ff4fd8'] }); arenaFX.ring(wp.x, wp.y, '#7df9ff', 140, { flat: .25, width: 8, max: 1 });
+    arenaFX.pillar(wp.x, wp.y); arenaFX.ring(wp.x, wp.y, '#ffd966', 140, { flat: .25, width: 8, max: 1 });
   }, 200);
   setTimeout(render, 1750);
 }
@@ -476,7 +501,7 @@ function countdown() {
   tick();
 }
 const arenaFX = FX.create($('fxArena')), globalFX = FX.create($('fxGlobal'));
-arenaFX.ambient('motes', ['#7df9ff', '#ff4fd8', '#b388ff']);
+arenaFX.ambient('motes', ['#ffe9a8', '#fff6d6', '#bfe3ff']);
 $('dust').innerHTML = Array.from({ length: 18 }, () => `<span style="left:${Math.random() * 100}%;animation-duration:${6 + Math.random() * 8}s;animation-delay:${-Math.random() * 10}s"></span>`).join('');
 
 // ================= ОВЕРЛЕИ И ТОСТЫ =================

@@ -1,7 +1,7 @@
 # Описание сервиса для Render (Blueprint). Можно не использовать – см. README.
 services:
   - type: web
-    name: dungeon-progress-neon
+    name: dungeon-progress-fantasy
     runtime: node
     plan: free
     buildCommand: npm install

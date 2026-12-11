@@ -6,7 +6,7 @@
 | `EuropeReport/` | Доклад и презентация «Единая Европа: трудности формирования, успехи и перспективы», источники |
 | `DungeonProgress/` | Онлайн PvP-турнир до 20 игроков (вопросы по Германии) |
 | `PetEvolution/` | Игра с питомцем и боссами: соло или онлайн-гонка до 20 игроков (вопросы по ЕС) |
-| `DungeonProgress2/` | Та же игра Dungeon Progress в другом стиле – «Неон-арена» (киберпанк) |
+| `DungeonProgressFantasy/` | Та же игра Dungeon Progress в стиле эпического фэнтези – «Сага о Перевале» (горы, руины, рыцари в мифриле) |
 | `PetEvolution2/` | Та же игра Pet Evolution в другом стиле – «Бумажный кукольный театр» |
 
 Версии 2 отличаются только оформлением: правила, вопросы и сервер те же.
@@ -26,7 +26,7 @@ npm start
 
 | Поле | Dungeon Progress | Pet Evolution |
 |---|---|---|
-| Root Directory | `DungeonProgress` (или `DungeonProgress2`) | `PetEvolution` (или `PetEvolution2`) |
+| Root Directory | `DungeonProgress` (или `DungeonProgressFantasy`) | `PetEvolution` (или `PetEvolution2`) |
 | Runtime | Node | Node |
 | Build Command | `npm install` | `npm install` |
 | Start Command | `npm start` | `npm start` |
