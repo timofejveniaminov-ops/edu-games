@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pet Evolution · Бумажный театр</title>
+<meta name="description" content="Развивай питомца, побеждай боссов и отвечай на вопросы о Европейском союзе.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Neucha&family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="desk" aria-hidden="true"><div class="ring" id="ring"></div></div>
+
+<header class="topbar">
+  <div class="brand">✂ <span>Pet Evolution</span> <em>бумажный театр</em></div>
+  <div class="top-actions">
+    <span id="roomBadge" class="room-badge hidden"></span>
+    <span id="connDot" class="conn-dot" title="Соединение"></span>
+    <button id="soundBtn" class="icon-btn" aria-label="Звук">🔊</button>
+  </div>
+</header>
+
+<main>
+  <!-- Главный -->
+  <section id="scrHome" class="screen">
+    <div class="card home">
+      <div class="home-pets" id="homePets"></div>
+      <h1 class="title">Pet Evolution</h1>
+      <div class="paper-tag">Бумажный театр</div>
+      <p class="subtitle">Вырасти питомца до легенды, отвечая на вопросы о том, как объединялась Европа</p>
+      <label class="field"><span>Ваше имя</span><input id="nameInput" maxlength="16" placeholder="Например, Лиза" autocomplete="nickname"></label>
+      <div class="field"><span>Выберите питомца</span><div class="species" id="speciesHome"></div></div>
+      <div class="btn-row">
+        <button id="soloBtn" class="btn btn-main">Играть одному</button>
+        <button id="createBtn" class="btn btn-alt">Создать комнату</button>
+      </div>
+      <div class="divider"><span>или войти к друзьям</span></div>
+      <div class="join-row">
+        <input id="codeInput" maxlength="4" placeholder="КОД" autocapitalize="characters" autocomplete="off" aria-label="Код комнаты">
+        <button id="joinBtn" class="btn btn-alt">Войти</button>
+      </div>
+      <div id="collection" class="collection"></div>
+      <details class="rules">
+        <summary>Правила</summary>
+        <ul>
+          <li>На пути 4 босса. Чтобы победить босса, ответьте верно 2–3 раза подряд.</li>
+          <li>Верный ответ – атака питомца. На ответ 10 секунд.</li>
+          <li>Ошибка или молчание – уровень проигран, босс восстанавливается. Уровень можно повторить.</li>
+          <li>Каждый побеждённый босс – новая стадия эволюции. После последнего – финальная форма.</li>
+          <li>В комнате все проходят боссов одновременно – кто быстрее вырастит легенду?</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- Лобби -->
+  <section id="scrLobby" class="screen hidden">
+    <div class="card lobby-head">
+      <div><div class="muted small">Код комнаты</div><div class="big-code" id="lobbyCode">----</div></div>
+      <div class="share"><div class="muted small">Ссылка для друзей</div>
+        <div class="share-row"><input id="shareLink" readonly><button id="copyBtn" class="btn btn-alt btn-sm">Копировать</button></div></div>
+    </div>
+    <div class="card">
+      <h2>Ваш питомец</h2>
+      <div class="species" id="speciesLobby"></div>
+    </div>
+    <div class="card">
+      <div class="row-between"><h2>Игроки <span id="playerCount" class="muted"></span></h2><span class="muted small">до 20</span></div>
+      <div id="playersGrid" class="players-grid"></div>
+    </div>
+    <div class="card center" id="hostPanel">
+      <button id="startBtn" class="btn btn-main btn-lg">Начать гонку</button>
+      <p class="muted small">Все игроки одновременно отправятся к боссам.</p>
+    </div>
+    <div class="card center hidden" id="waitPanel"><p>Ждём, пока ведущий начнёт гонку…</p></div>
+    <button id="leaveBtn" class="btn btn-ghost">Выйти</button>
+  </section>
+
+  <!-- Бой -->
+  <section id="scrBattle" class="screen hidden">
+    <div class="battle-layout">
+      <div class="battle-main">
+        <div class="card path" id="bossPath"></div>
+        <div class="card arena" id="arena">
+          <div class="scenery" id="scenery" aria-hidden="true"></div>
+          <div class="theater" aria-hidden="true"><div class="spot l"></div><div class="spot r"></div><div class="boards"></div><div class="curtain l"></div><div class="curtain r"></div><div class="valance"></div></div>
+          <div class="particles" id="particles" aria-hidden="true"></div>
+          <canvas id="fxArena" class="fx-canvas"></canvas>
+          <div class="boss-banner hidden" id="bossBanner"></div>
+          <div class="arena-top">
+            <div class="pet-info"><b id="petName"></b><span id="petStage" class="stage-chip"></span></div>
+            <div class="boss-info"><b id="bossName"></b><span id="bossHearts" class="hearts"></span></div>
+          </div>
+          <div class="stage-floor">
+            <div class="pet-slot"><div id="petSprite" class="sprite pet"></div><div class="fx" id="petFx"></div></div>
+            <div class="boss-slot"><div id="bossSprite" class="sprite boss"></div><div class="fx" id="bossFx"></div></div>
+          </div>
+        </div>
+        <div class="card qcard" id="qCard">
+          <div id="qPanel">
+            <div class="timer"><div class="timer-fill" id="timerFill"></div></div>
+            <div class="q-meta"><span id="qLevel"></span><span id="qTime" class="qtime"></span></div>
+            <h2 id="qText" class="qtext"></h2>
+            <div id="qOptions" class="options"></div>
+          </div>
+          <div id="msgPanel" class="msg hidden">
+            <h2 id="msgTitle"></h2>
+            <p id="msgText"></p>
+            <button id="msgBtn" class="btn btn-main btn-lg"></button>
+          </div>
+          <div id="qExplain" class="explain hidden"></div>
+        </div>
+      </div>
+      <aside class="card board">
+        <div class="row-between"><h2>Гонка</h2><span id="raceClock" class="clock"></span></div>
+        <ol id="boardList" class="board-list"></ol>
+        <button id="endRaceBtn" class="btn btn-ghost btn-sm hidden">Завершить гонку для всех</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Итоги -->
+  <section id="scrFinal" class="screen hidden">
+    <div class="card final">
+      <div id="finalConfetti" class="confetti" aria-hidden="true"></div>
+      <div id="finalPet" class="final-pet"></div>
+      <h1 class="title" id="finalTitle"></h1>
+      <p class="subtitle" id="finalText"></p>
+      <ol id="finalBoard" class="board-list big"></ol>
+      <div class="btn-row center">
+        <button id="againBtn" class="btn btn-main btn-lg">Новая гонка</button>
+        <button id="homeBtn" class="btn btn-ghost">На главную</button>
+      </div>
+      <p id="againWait" class="muted hidden">Новую гонку запускает ведущий комнаты.</p>
+    </div>
+  </section>
+</main>
+
+<div id="overlay" class="overlay hidden" role="dialog" aria-live="assertive">
+  <div class="overlay-box">
+    <div class="rays" aria-hidden="true"></div>
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
+    <div id="ovPet" class="ov-pet"></div>
+    <h1 id="ovTitle"></h1>
+    <p id="ovText"></p>
+    <button id="ovBtn" class="btn btn-main">Ура!</button>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<canvas id="fxGlobal" class="fx-global"></canvas>
+<script src="fx.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

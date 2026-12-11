@@ -1,0 +1,9 @@
+# Описание сервиса для Render (Blueprint). Можно не использовать – см. README.
+services:
+  - type: web
+    name: dungeon-progress-neon
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health

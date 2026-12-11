@@ -1,0 +1,10 @@
+{
+  "name": "pet-evolution-paper",
+  "version": "1.0.0",
+  "description": "Pet Evolution – онлайн-гонка питомцев с боссами (Единая Европа)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "MIT"
+}
