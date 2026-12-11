@@ -84,6 +84,9 @@
       <div class="battle-main">
         <div class="card path" id="bossPath"></div>
         <div class="card arena" id="arena">
+          <div class="scenery" id="scenery" aria-hidden="true"></div>
+          <div class="particles" id="particles" aria-hidden="true"></div>
+          <div class="boss-banner hidden" id="bossBanner"></div>
           <div class="arena-top">
             <div class="pet-info"><b id="petName"></b><span id="petStage" class="stage-chip"></span></div>
             <div class="boss-info"><b id="bossName"></b><span id="bossHearts" class="hearts"></span></div>
@@ -119,6 +122,7 @@
   <!-- Итоги -->
   <section id="scrFinal" class="screen hidden">
     <div class="card final">
+      <div id="finalConfetti" class="confetti" aria-hidden="true"></div>
       <div id="finalPet" class="final-pet"></div>
       <h1 class="title" id="finalTitle"></h1>
       <p class="subtitle" id="finalText"></p>
@@ -134,6 +138,8 @@
 
 <div id="overlay" class="overlay hidden" role="dialog" aria-live="assertive">
   <div class="overlay-box">
+    <div class="rays" aria-hidden="true"></div>
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
     <div id="ovPet" class="ov-pet"></div>
     <h1 id="ovTitle"></h1>
     <p id="ovText"></p>

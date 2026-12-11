@@ -159,12 +159,13 @@ function onEvent(e) {
   switch (e.kind) {
     case 'tournamentStart': Sound.start(); toast('Турнир начался! Удачи, герой.'); break;
     case 'roundStart': if (e.round > 1) toast(`Раунд ${e.round}`); break;
-    case 'duelStart': Sound.start(); break;
+    case 'duelStart': Sound.start(); countdown(); break;
     case 'sudden': toast('Ничья! Решающий вопрос!'); break;
     case 'reveal': playReveal(e); break;
     case 'duelEnd': {
       const won = e.winner === S.you;
       const reasons = { ko: 'Соперник повержен!', hp: 'Вопросы закончились – у вас больше здоровья.', forfeit: 'Соперник покинул бой.', tiebreak: 'Ничья по здоровью – вы точнее и быстрее отвечали.' };
+      holdArena(won);
       if (won) {
         setTimeout(() => { Sound.win(); if (e.levelUp) setTimeout(Sound.level, 500); }, 600);
         queueOverlay({ win: true, stage: e.stage, evolve: e.levelUp,
@@ -211,6 +212,8 @@ function attack(fromCol, toCol, dmg, crit) {
     f.classList.remove('shake'); tsp.classList.remove('hurt'); void f.offsetWidth; f.classList.add('shake'); tsp.classList.add('hurt');
     const fx = toCol.querySelector('.fx');
     fx.insertAdjacentHTML('beforeend', `<svg class="slash" viewBox="0 0 100 60"><path d="M5 55 Q50 -10 95 10" stroke="${crit ? '#ffd966' : '#fff'}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M10 58 Q52 0 92 22" stroke="${crit ? '#ff8c1a' : '#ff5a5f'}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`);
+    sparks(fx, crit ? ['#ffd966', '#ff8c1a', '#fff'] : ['#fff', '#ff5a5f', '#ffd0d1'], crit ? 22 : 14);
+    if (crit) { const fl = $('flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); const ab = $('arenaBox'); ab.classList.remove('quake'); void ab.offsetWidth; ab.classList.add('quake'); }
     fx.insertAdjacentHTML('beforeend', `<div class="dmg ${crit ? 'crit' : ''}">${crit ? 'КРИТ! ' : ''}-${dmg - (crit ? 0 : 0)}</div>`);
     setTimeout(() => { fx.innerHTML = ''; }, 1300);
   }, 220);
@@ -230,7 +233,17 @@ function show(id) { for (const s of SCREENS) $(s).classList.toggle('hidden', s !
 const player = id => S && S.players.find(p => p.id === id);
 const pname = id => { const p = player(id); return p ? p.name : '—'; };
 
+let arenaHoldUntil = 0;
+function holdArena(won) {
+  if ($('scrArena').classList.contains('hidden')) return;
+  arenaHoldUntil = Date.now() + 1700;
+  const loserCol = won ? $('colOpp') : $('colMe'), winCol = won ? $('colMe') : $('colOpp');
+  setTimeout(() => { loserCol.querySelector('.sprite').classList.add('ko'); winCol.querySelector('.sprite').classList.add('victory'); }, 200);
+  setTimeout(render, 1750);
+}
 function render() {
+  if (S && Date.now() < arenaHoldUntil && !$('scrArena').classList.contains('hidden')) return;
+  document.querySelectorAll('.sprite.ko, .sprite.victory').forEach(x => x.classList.remove('ko', 'victory'));
   if (!S) { show('scrHome'); $('roomBadge').classList.add('hidden'); return; }
   $('roomBadge').textContent = S.code; $('roomBadge').classList.remove('hidden');
   if (S.state === 'lobby') renderLobby();
@@ -279,7 +292,7 @@ function renderArena() {
       $('qText').textContent = d.question.text;
       $('qLevel').textContent = LEVELS[d.question.level];
       $('qExplain').classList.add('hidden');
-      $('qOptions').innerHTML = d.question.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
+      $('qOptions').innerHTML = d.question.options.map((o, i) => `<button class="opt" style="--i:${i}" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
       [...$('qOptions').children].forEach(b => b.onclick = () => answer(Number(b.dataset.i)));
     }
     const picked = d.myAnswer;
@@ -390,6 +403,28 @@ function renderFinal() {
   $('bracketFinal').innerHTML = bracketHTML();
 }
 
+// ================= ЭФФЕКТЫ =================
+function sparks(fx, colors, n) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 70, el = document.createElement('i');
+    el.className = 'hitspark'; el.style.background = colors[i % colors.length]; el.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+    el.style.setProperty('--x', Math.cos(a) * r + 'px'); el.style.setProperty('--y', Math.sin(a) * r - 20 + 'px');
+    fx.appendChild(el); setTimeout(() => el.remove(), 750);
+  }
+}
+function countdown() {
+  const el = $('countdown'); let i = 0; const steps = ['3', '2', '1', 'В бой!'];
+  el.classList.remove('hidden');
+  const tick = () => {
+    if (i >= steps.length) { el.classList.add('hidden'); el.classList.remove('go'); return; }
+    el.classList.toggle('go', i === 3); el.innerHTML = `<span>${steps[i]}</span>`;
+    if (i < 3) Sound.tick(); else Sound.start();
+    i++; setTimeout(tick, i === 4 ? 700 : 560);
+  };
+  tick();
+}
+$('dust').innerHTML = Array.from({ length: 18 }, () => `<span style="left:${Math.random() * 100}%;animation-duration:${6 + Math.random() * 8}s;animation-delay:${-Math.random() * 10}s"></span>`).join('');
+
 // ================= ОВЕРЛЕИ И ТОСТЫ =================
 function queueOverlay(o) { overlayQueue.push(o); if (!overlayOpen) nextOverlay(); }
 function nextOverlay() {
@@ -401,6 +436,7 @@ function nextOverlay() {
   $('ovHero').innerHTML = heroSVG(o.stage, me ? me.hue : 210);
   $('ovHero').classList.toggle('evolve', !!o.evolve);
   $('ovTitle').textContent = o.title; $('ovText').textContent = o.text;
+  $('confetti').innerHTML = o.win ? Array.from({ length: 46 }, () => `<i style="left:${Math.random() * 100}%;background:${['#f4c542', '#ff5a5f', '#4cc9f0', '#36c275', '#c77dff'][Math.floor(Math.random() * 5)]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .6}s"></i>`).join('') : '';
   $('overlay').classList.remove('hidden');
   clearTimeout(nextOverlay.t); nextOverlay.t = setTimeout(nextOverlay, 7000);
 }

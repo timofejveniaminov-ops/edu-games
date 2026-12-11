@@ -155,6 +155,41 @@ function bossSVG(i) {
     <circle class="aura" cx="110" cy="150" r="22" fill="url(#${id}f)" opacity=".8"/></svg>`;
 }
 
+// ===================== ПЕЙЗАЖИ АРЕН =====================
+let lastHearts = null, sceneShown = -1;
+function sceneSVG(i) {
+  const W = 'viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg"';
+  if (i === 0) return `<svg ${W}><path d="M0 210 L90 120 L170 190 L260 90 L360 200 L450 110 L560 210 L650 130 L800 220 V300 H0Z" fill="#33426e" opacity=".7"/>
+    <path d="M250 90 L272 112 L228 112Z M440 110 L462 132 L418 132Z" fill="#e2e8f0" opacity=".5"/>
+    <path d="M0 250 Q200 225 400 245 T800 240 V300 H0Z" fill="#1f2a4f"/>
+    <g opacity=".85">${[130, 670].map(x => `<rect x="${x}" y="186" width="8" height="64" fill="#cbd5e1"/>${[0, 1, 2, 3].map(k => `<rect x="${x}" y="${190 + k * 16}" width="8" height="8" fill="#ef4444"/>`).join('')}<path d="M${x + 8} 190 L${x + 40} 198 L${x + 8} 206Z" fill="#1d4ed8"/><circle cx="${x + 20}" cy="198" r="2" fill="#ffcc00"/>`).join('')}</g></svg>`;
+  if (i === 1) return `<svg ${W}><defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c4a6e" stop-opacity=".2"/><stop offset="1" stop-color="#082f49" stop-opacity=".8"/></linearGradient></defs>
+    <rect width="800" height="300" fill="url(#sea)"/>
+    ${[60, 120, 600, 700, 740].map((x, k) => `<path d="M${x} 300 C${x - 20} 250 ${x + 20} 230 ${x} 180 C${x + 25} 220 ${x + 10} 260 ${x + 14} 300Z" fill="${k % 2 ? '#047857' : '#065f46'}" opacity=".8"><animateTransform attributeName="transform" type="rotate" values="-3 ${x} 300;3 ${x} 300;-3 ${x} 300" dur="${3 + k * .4}s" repeatCount="indefinite"/></path>`).join('')}
+    <path d="M0 262 Q200 245 400 262 T800 255 V300 H0Z" fill="#a16207" opacity=".55"/>
+    ${[200, 480, 560].map(x => `<ellipse cx="${x}" cy="268" rx="9" ry="5" fill="#fbbf24" opacity=".8"/>`).join('')}</svg>`;
+  if (i === 2) return `<svg ${W}><path d="M0 230 Q120 170 240 220 T480 200 T800 215 V300 H0Z" fill="#1e293b" opacity=".9"/>
+    <path d="M0 262 Q200 240 400 260 T800 250 V300 H0Z" fill="#0f172a"/>
+    <path d="M610 0 L590 60 L606 58 L585 120 L630 50 L612 52 L628 0Z" fill="#fde047" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0;.8;0" dur="5s" repeatCount="indefinite"/></path>
+    <path d="M150 0 L135 45 L148 44 L130 95 L168 38 L154 40 L166 0Z" fill="#fde047" opacity="0"><animate attributeName="opacity" values="0;0;0;0;1;0;0" dur="6.5s" repeatCount="indefinite"/></path></svg>`;
+  return `<svg ${W}><defs><radialGradient id="lava" cx=".5" cy="1" r=".8"><stop offset="0" stop-color="#f97316" stop-opacity=".55"/><stop offset="1" stop-color="#7f1d1d" stop-opacity="0"/></radialGradient></defs>
+    <rect width="800" height="300" fill="url(#lava)"/>
+    <path d="M430 250 L520 110 L548 110 L640 250Z" fill="#3b0a0a" opacity=".9"/><path d="M520 110 L548 110 L560 128 L534 120 L508 128Z" fill="#f97316"><animate attributeName="opacity" values=".6;1;.6" dur="1.4s" repeatCount="indefinite"/></path>
+    <path d="M0 240 L120 170 L220 230 L330 180 L430 250 V300 H0Z" fill="#2a0a12" opacity=".9"/>
+    <path d="M0 268 Q200 250 400 266 T800 258 V300 H0Z" fill="#1a0508"/>
+    <path d="M90 280 Q160 270 230 282 M520 276 Q600 266 700 280" stroke="#f97316" stroke-width="4" fill="none" opacity=".8"><animate attributeName="opacity" values=".4;1;.4" dur="2s" repeatCount="indefinite"/></path></svg>`;
+}
+function setScene(i) {
+  if (sceneShown === i) return; sceneShown = i;
+  $('scenery').innerHTML = sceneSVG(i);
+  const kind = ['p-dust', 'p-bubble', 'p-rain', 'p-ember'][i], n = i === 2 ? 34 : 16;
+  $('particles').innerHTML = Array.from({ length: n }, () => `<span class="${kind}" style="left:${Math.random() * 100}%;animation-duration:${i === 2 ? .7 + Math.random() * .5 : 4 + Math.random() * 6}s;animation-delay:${-Math.random() * 8}s"></span>`).join('');
+}
+function confetti(el, n) {
+  el.innerHTML = Array.from({ length: n }, () => `<i style="left:${Math.random() * 100}%;background:${['#ffcc00', '#fb7185', '#5eead4', '#60a5fa', '#c084fc', '#34d399'][Math.floor(Math.random() * 6)]};animation-duration:${1.8 + Math.random() * 1.8}s;animation-delay:${Math.random() * .7}s"></i>`).join('');
+  clearTimeout(el.t); el.t = setTimeout(() => el.innerHTML = '', 4500);
+}
+
 // ===================== ЗВУК =====================
 const Sound = (() => {
   let ctx = null, on = localStorage.getItem(LS.sound) !== 'off';
@@ -221,7 +256,7 @@ const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math
 
 // ===================== СОБЫТИЯ =====================
 function onEvent(e) {
-  if (e.kind === 'raceStart') { Sound.start(); toast('Гонка началась! Вперёд к первому боссу.'); shownStage = null; shownBoss = null; }
+  if (e.kind === 'raceStart') { Sound.start(); toast('Гонка началась! Вперёд к первому боссу.'); shownStage = null; shownBoss = null; sceneShown = -1; }
   if (e.kind === 'result') playResult(e);
   if (e.kind === 'raceEnd') toast('Гонка завершена!');
 }
@@ -234,11 +269,13 @@ function playResult(e) {
     Sound.zap();
     restart(pet, 'attack');
     const orb = document.createElement('div'); orb.className = 'orb'; orb.style.setProperty('--dx', Math.max(120, dx) + 'px'); $('arena').appendChild(orb);
-    setTimeout(() => { orb.remove(); Sound.hit(); restart(boss, 'hit'); popup($('bossFx'), '−1 ❤', false); burst($('bossFx')); }, 520);
+    setTimeout(() => { orb.remove(); Sound.hit(); restart(boss, 'hit'); restart($('arena'), 'quake'); popup($('bossFx'), '−1 ❤', false); burst($('bossFx')); burst($('bossFx')); }, 520);
+    setTimeout(() => restart(pet, 'happy'), 900);
     if (L.bossDown) {
       setTimeout(() => { Sound.down(); boss.classList.add('down'); }, 1100);
       setTimeout(() => {
         Sound.evolve();
+        const rg = document.createElement('div'); rg.className = 'ring-fx'; $('petFx').appendChild(rg); setTimeout(() => rg.remove(), 1000);
         saveCol(S.species, e.stage, L.final && S.me ? S.me.finishedAt : null);
         queueOverlay({ stage: e.stage, title: L.final ? 'Финальная эволюция!' : 'Эволюция!',
           text: L.final ? `Ваш питомец стал «${S.stageNames[e.stage]}». Все боссы побеждены!` : `Новая стадия: «${S.stageNames[e.stage]}». Питомец стал сильнее!` });
@@ -248,7 +285,7 @@ function playResult(e) {
     Sound.roar();
     restart(boss, 'attack');
     const w = document.createElement('div'); w.className = 'wave'; w.style.setProperty('--dx', Math.max(120, dx) + 'px'); $('arena').appendChild(w);
-    setTimeout(() => { w.remove(); Sound.miss(); restart(pet, 'hurt'); popup($('petFx'), L.timeout ? 'Время вышло!' : 'Промах!', true); }, 550);
+    setTimeout(() => { w.remove(); Sound.miss(); restart(pet, 'hurt'); restart($('arena'), 'quake'); popup($('petFx'), L.timeout ? 'Время вышло!' : 'Промах!', true); }, 550);
   }
 }
 function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 1300); }
@@ -266,6 +303,7 @@ function render() {
   if (!S) { show('scrHome'); $('roomBadge').classList.add('hidden'); renderHome(); return; }
   $('roomBadge').textContent = Local.active ? 'ОФЛАЙН' : S.code; $('roomBadge').classList.remove('hidden');
   species = S.species || species;
+  if (S.state !== 'finished') renderFinal.done = false;
   if (S.state === 'lobby') renderLobby();
   else if (S.state === 'race') { if (S.me) renderBattle(); else renderLobby(); }
   else renderFinal();
@@ -318,13 +356,23 @@ function renderBattle() {
   const bossKey = me.boss + ':' + (me.phase === 'cleared' || me.phase === 'finished' ? 'down' : 'up');
   if (shownBoss !== bossKey) {
     const isDown = bossKey.endsWith('down');
-    if (!isDown) { $('bossSprite').innerHTML = bossSVG(Math.min(me.boss, 3)); $('bossSprite').className = 'sprite boss s' + Math.min(me.boss, 3); }
-    else if (!shownBoss) { $('bossSprite').innerHTML = bossSVG(Math.min(me.boss, 3)); $('bossSprite').className = 'sprite boss down s' + Math.min(me.boss, 3); }
+    if (!isDown) {
+      const bi = Math.min(me.boss, 3);
+      $('bossSprite').innerHTML = bossSVG(bi); $('bossSprite').className = 'sprite boss enter s' + bi;
+      setScene(bi);
+      const bn = $('bossBanner'); bn.innerHTML = `<small>БОСС ${bi + 1} ИЗ 4</small>${esc(B[bi].name)}`; bn.classList.remove('hidden'); bn.style.animation = 'none'; void bn.offsetWidth; bn.style.animation = '';
+      clearTimeout(bn.t); bn.t = setTimeout(() => bn.classList.add('hidden'), 2000);
+      setTimeout(() => $('bossSprite').classList.remove('enter'), 1000);
+      lastHearts = null;
+    }
+    else if (!shownBoss) { $('bossSprite').innerHTML = bossSVG(Math.min(me.boss, 3)); $('bossSprite').className = 'sprite boss down s' + Math.min(me.boss, 3); setScene(Math.min(me.boss, 3)); }
     shownBoss = bossKey;
   }
   $('bossName').textContent = `Босс ${Math.min(me.boss, 3) + 1}: ${b.name}`;
   const hp = me.phase === 'cleared' || me.phase === 'finished' ? 0 : me.bossHp;
-  $('bossHearts').innerHTML = Array.from({ length: b.hp }, (_, i) => `<span class="${i < hp ? '' : 'lost'}">❤</span>`).join('');
+  const broke = lastHearts !== null && hp < lastHearts ? hp : -1;
+  $('bossHearts').innerHTML = Array.from({ length: b.hp }, (_, i) => `<span class="${i === broke ? 'breaking' : i < hp ? '' : 'lost'}">❤</span>`).join('');
+  lastHearts = hp;
   // панель вопроса / сообщений
   const msg = (title, text, btn, act) => {
     $('qPanel').classList.add('hidden'); $('msgPanel').classList.remove('hidden');
@@ -343,7 +391,7 @@ function renderBattle() {
       shownQ = key;
       $('qExplain').classList.add('hidden');
       $('qText').textContent = me.question.text; $('qLevel').textContent = LEVELS[me.question.level];
-      $('qOptions').innerHTML = me.question.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
+      $('qOptions').innerHTML = me.question.options.map((o, i) => `<button class="opt" style="--i:${i}" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
       [...$('qOptions').children].forEach(x => x.onclick = () => answer(Number(x.dataset.i)));
     }
   } else if (me.phase === 'reveal') {
@@ -384,6 +432,7 @@ function renderBoard(el, limit) {
   }).join('');
 }
 function renderFinal() {
+  if (S.state !== 'finished') renderFinal.done = false;
   show('scrFinal');
   const me = S.me, mine = S.board.find(r => r.id === S.you);
   const place = S.board.findIndex(r => r.id === S.you) + 1;
@@ -392,6 +441,7 @@ function renderFinal() {
   if (me && me.finishedAt) { $('finalTitle').textContent = place === 1 ? 'Вы первые!' : `Место: ${place}`; $('finalText').textContent = `Финальная форма за ${fmt(me.finishedAt)}. Ошибок: ${me.mistakes}.`; }
   else { $('finalTitle').textContent = 'Гонка завершена'; $('finalText').textContent = me ? `Ваш питомец дошёл до стадии «${S.stageNames[me.stage]}».` + (winner && winner.finishedAt ? ` Победитель – ${winner.name}.` : '') : ''; }
   renderBoard($('finalBoard'));
+  if (!renderFinal.done) { renderFinal.done = true; if (me && me.finishedAt) confetti($('finalConfetti'), 80); }
   const host = S.hostId === S.you;
   $('againBtn').classList.toggle('hidden', !host); $('againWait').classList.toggle('hidden', host);
   if (mine) saveCol(S.species, mine.stage, null);
@@ -419,6 +469,7 @@ function queueOverlay(o) { overlayQ.push(o); if (!overlayOpen) nextOverlay(); }
 function nextOverlay() {
   const o = overlayQ.shift(); if (!o) { overlayOpen = false; $('overlay').classList.add('hidden'); return; }
   overlayOpen = true; $('ovPet').innerHTML = petSVG(S ? S.species : species, o.stage); $('ovTitle').textContent = o.title; $('ovText').textContent = o.text;
+  confetti($('confetti'), 50);
   $('overlay').classList.remove('hidden'); clearTimeout(nextOverlay.t); nextOverlay.t = setTimeout(nextOverlay, 6000);
 }
 $('ovBtn').onclick = () => { Sound.click(); nextOverlay(); };

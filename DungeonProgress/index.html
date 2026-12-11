@@ -83,7 +83,12 @@
 
   <!-- Арена дуэли -->
   <section id="scrArena" class="screen hidden">
-    <div class="arena panel">
+    <div class="arena panel" id="arenaBox">
+      <div class="arena-deco" aria-hidden="true">
+        <div class="atorch l"><i></i></div><div class="atorch r"><i></i></div>
+        <div class="dust" id="dust"></div>
+      </div>
+      <div class="countdown hidden" id="countdown"></div>
       <div class="duel-info"><span id="duelRound"></span><span id="duelQnum"></span></div>
       <div class="fighters">
         <div class="fighter-col" id="colMe">
@@ -139,6 +144,8 @@
 <!-- Всплывающие окна -->
 <div id="overlay" class="overlay hidden" role="dialog" aria-live="assertive">
   <div class="overlay-box">
+    <div class="rays" aria-hidden="true"></div>
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
     <div id="ovHero" class="ov-hero"></div>
     <h1 id="ovTitle"></h1>
     <p id="ovText"></p>
@@ -146,6 +153,7 @@
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>
+<div id="flash" class="flash"></div>
 
 <script src="game.js"></script>
 </body>
