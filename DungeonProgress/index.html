@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dungeon Progress – турнир знаний</title>
+<meta name="description" content="PvP-турнир в подземелье: отвечай на вопросы о социальной и экономической модели Германии и побеждай соперников.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="dungeon-bg" aria-hidden="true"><div class="torch t1"></div><div class="torch t2"></div></div>
+
+<header class="topbar">
+  <div class="brand">⚔ <span>Dungeon Progress</span></div>
+  <div class="top-actions">
+    <span id="roomBadge" class="room-badge hidden"></span>
+    <span id="connDot" class="conn-dot" title="Соединение"></span>
+    <button id="soundBtn" class="icon-btn" aria-label="Звук">🔊</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- Главный экран -->
+  <section id="scrHome" class="screen">
+    <div class="home-card panel">
+      <div class="home-hero" id="homeHero"></div>
+      <h1 class="title">Dungeon Progress</h1>
+      <p class="subtitle">Турнир знаний в подземелье · Социальная и экономическая модель Германии</p>
+      <label class="field"><span>Имя героя</span><input id="nameInput" maxlength="16" placeholder="Например, Аня" autocomplete="nickname"></label>
+      <button id="createBtn" class="btn btn-gold">Создать комнату</button>
+      <div class="divider"><span>или</span></div>
+      <div class="join-row">
+        <input id="codeInput" maxlength="4" placeholder="КОД" autocapitalize="characters" autocomplete="off" aria-label="Код комнаты">
+        <button id="joinBtn" class="btn btn-stone">Войти</button>
+      </div>
+      <details class="rules">
+        <summary>Как играть</summary>
+        <ul>
+          <li>Ведущий создаёт комнату, остальные входят по коду (до 20 игроков).</li>
+          <li>Игроки разбиваются на пары – это турнирная сетка.</li>
+          <li>В дуэли оба отвечают на один вопрос за 10 секунд.</li>
+          <li>Верный ответ – удар по сопернику (быстрее соперника – критический удар).</li>
+          <li>Ошибка или молчание – вы попадаете в ловушку и теряете здоровье.</li>
+          <li>Победа в дуэли прокачивает героя: броня, меч, магия, элитный облик, легенда.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- Лобби -->
+  <section id="scrLobby" class="screen hidden">
+    <div class="panel lobby-head">
+      <div>
+        <div class="muted small">Код комнаты</div>
+        <div class="big-code" id="lobbyCode">----</div>
+      </div>
+      <div class="share">
+        <div class="muted small">Ссылка для игроков</div>
+        <div class="share-row"><input id="shareLink" readonly><button id="copyBtn" class="btn btn-stone btn-sm">Копировать</button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row-between"><h2>Герои <span id="playerCount" class="muted"></span></h2><span class="muted small">максимум 20</span></div>
+      <div id="playersGrid" class="players-grid"></div>
+    </div>
+    <div class="panel" id="hostPanel">
+      <div class="row-between wrap">
+        <div>
+          <div class="muted small">Вопросов в дуэли</div>
+          <div class="seg" id="qSeg"><button data-q="3">3</button><button data-q="5">5</button><button data-q="7">7</button></div>
+        </div>
+        <button id="startBtn" class="btn btn-gold btn-lg">Начать турнир</button>
+      </div>
+      <p id="startHint" class="muted small"></p>
+    </div>
+    <div class="panel hidden" id="waitPanel"><p class="center">Ждём, пока ведущий начнёт турнир…</p></div>
+    <button id="leaveBtn" class="btn btn-ghost">Выйти из комнаты</button>
+  </section>
+
+  <!-- Арена дуэли -->
+  <section id="scrArena" class="screen hidden">
+    <div class="arena panel">
+      <div class="duel-info"><span id="duelRound"></span><span id="duelQnum"></span></div>
+      <div class="fighters">
+        <div class="fighter-col" id="colMe">
+          <div class="fname"><span class="name"></span><span class="stage-badge"></span></div>
+          <div class="hpbar"><div class="hpfill"></div><span class="hptext"></span></div>
+          <div class="fighter"><div class="sprite"></div><div class="spikes"></div><div class="fx"></div></div>
+          <div class="ans-state"></div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter-col right" id="colOpp">
+          <div class="fname"><span class="name"></span><span class="stage-badge"></span></div>
+          <div class="hpbar"><div class="hpfill"></div><span class="hptext"></span></div>
+          <div class="fighter"><div class="sprite"></div><div class="spikes"></div><div class="fx"></div></div>
+          <div class="ans-state"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel qcard" id="qCard">
+      <div class="timer"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="q-meta"><span id="qLevel" class="level"></span><span id="qTime" class="qtime"></span></div>
+      <h2 id="qText" class="qtext">Приготовьтесь к бою…</h2>
+      <div id="qOptions" class="options"></div>
+      <div id="qExplain" class="explain hidden"></div>
+    </div>
+  </section>
+
+  <!-- Наблюдение за турниром -->
+  <section id="scrWatch" class="screen hidden">
+    <div class="panel watch-head">
+      <div id="watchMine" class="watch-mine"></div>
+      <div><h2 id="watchTitle">Турнир</h2><p id="watchText" class="muted"></p></div>
+    </div>
+    <div class="panel"><h2>Турнирная сетка</h2><div id="bracket" class="bracket"></div></div>
+  </section>
+
+  <!-- Итоги -->
+  <section id="scrFinal" class="screen hidden">
+    <div class="panel final-card">
+      <div class="crown">👑</div>
+      <div id="champHero" class="champ-hero"></div>
+      <h1 class="title" id="champName"></h1>
+      <p class="subtitle" id="champText"></p>
+      <ol id="standings" class="standings"></ol>
+      <div class="final-actions">
+        <button id="againBtn" class="btn btn-gold btn-lg">Новый турнир</button>
+        <p id="againWait" class="muted hidden">Ведущий может начать новый турнир. Прокачка героев сохраняется.</p>
+      </div>
+    </div>
+    <div class="panel"><h2>Итоговая сетка</h2><div id="bracketFinal" class="bracket"></div></div>
+  </section>
+</main>
+
+<!-- Всплывающие окна -->
+<div id="overlay" class="overlay hidden" role="dialog" aria-live="assertive">
+  <div class="overlay-box">
+    <div id="ovHero" class="ov-hero"></div>
+    <h1 id="ovTitle"></h1>
+    <p id="ovText"></p>
+    <button id="ovBtn" class="btn btn-gold">Продолжить</button>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="game.js"></script>
+</body>
+</html>

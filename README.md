@@ -1,0 +1,31 @@
+# Обществознание / экономика: доклады, презентации и игры
+
+| Папка | Что внутри |
+|---|---|
+| `GermanyReport/` | Доклад и презентация «Социальная и экономическая модель Германии», источники |
+| `EuropeReport/` | Доклад и презентация «Единая Европа: трудности формирования, успехи и перспективы», источники |
+| `DungeonProgress/` | Онлайн PvP-турнир до 20 игроков (вопросы по Германии) |
+| `PetEvolution/` | Игра с питомцем и боссами: соло или онлайн-гонка до 20 игроков (вопросы по ЕС) |
+
+## Быстрый запуск игры
+
+```
+cd DungeonProgress   # или PetEvolution
+npm install
+npm start
+```
+Откройте `http://localhost:3000`. Подробности – в README.md внутри папки каждой игры.
+
+## Размещение в интернете (Render, бесплатно)
+
+Создайте на https://render.com два сервиса **New → Web Service** из этого репозитория:
+
+| Поле | Dungeon Progress | Pet Evolution |
+|---|---|---|
+| Root Directory | `DungeonProgress` | `PetEvolution` |
+| Runtime | Node | Node |
+| Build Command | `npm install` | `npm install` |
+| Start Command | `npm start` | `npm start` |
+| Instance Type | Free | Free |
+
+Бесплатный сервис засыпает после 15 минут без посетителей – откройте ссылку за пару минут до занятия.

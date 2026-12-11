@@ -1,0 +1,10 @@
+{
+  "name": "dungeon-progress",
+  "version": "1.0.0",
+  "description": "Dungeon Progress – онлайн PvP-турнир знаний (Социальная и экономическая модель Германии)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "MIT"
+}
