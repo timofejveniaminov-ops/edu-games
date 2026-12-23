@@ -121,7 +121,7 @@ function final() {
 }
 // свободная область экрана (не закрытая интерфейсом) – туда камера вписывает сцену
 function layout() {
-  const w = innerWidth, h = innerHeight, F = { l: 0, r: 0, t: 0, b: 0 }, port = w < 860, R = id => $(id).getBoundingClientRect(); if (mode === 'home') port ? F.b = 1 - Math.max(.28, R('homeCard').top / h) : F.l = R('homeCard').right / w; else if (mode === 'lobby') port ? F.b = 1 - Math.max(.3, R('lobbyCard').top / h) : F.l = R('lobbyCard').right / w; else if (mode === 'between') F.b = Math.min(.55, 1 - R('btCard').top / h); else if (mode === 'final') port ? F.b = 1 - Math.max(.38, R('finCard').top / h) : F.r = 1 - R('finCard').left / w; else if (mode === 'duel') { F.t = $('hud').classList.contains('on') ? 82 / h : 0; if ($('quiz').classList.contains('up')) F.b = Math.min(.62, $('quiz').offsetHeight / h); }
+  const w = innerWidth, h = innerHeight, F = { l: 0, r: 0, t: 0, b: 0 }, port = w < 860 && h > w * .75, R = id => $(id).getBoundingClientRect(); if (mode === 'home') port ? F.b = 1 - Math.max(.28, R('homeCard').top / h) : F.l = R('homeCard').right / w; else if (mode === 'lobby') port ? F.b = 1.05 - Math.max(.3, R('lobbyCard').top / h) : F.l = R('lobbyCard').right / w; else if (mode === 'between') F.b = Math.min(.55, 1 - R('btCard').top / h); else if (mode === 'final') port ? F.b = 1.05 - Math.max(.38, R('finCard').top / h) : F.r = 1 - R('finCard').left / w; else if (mode === 'duel') { F.t = $('hud').classList.contains('on') ? 82 / h : 0; if ($('quiz').classList.contains('up')) F.b = Math.min(.62, $('quiz').offsetHeight / h); }
   if (mode !== 'duel') F.t = 60 / h; st.free = F;
 }
 addEventListener('resize', layout);
@@ -135,12 +135,16 @@ $('create').onclick = () => go({ t: 'create' }); $('solo').onclick = () => go({ 
 $('cin').onkeydown = e => { if (e.key === 'Enter') $('join').click(); }; $('name').onkeydown = e => { if (e.key === 'Enter') $($('cin').value ? 'join' : 'create').click(); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('link').value); toast('Ссылка скопирована'); } catch { $('link').select(); toast('Скопируйте ссылку вручную'); } };
 [...$('qseg').children].forEach(b => b.onclick = () => { Snd.click(); send({ t: 'settings', questions: +b.dataset.q }); }); $('botP').onclick = () => { Snd.click(); send({ t: 'bots', d: 1 }); }; $('botM').onclick = () => { Snd.click(); send({ t: 'bots', d: -1 }); };
-$('start').onclick = () => { Snd.unlock(); Snd.click(); send({ t: 'start' }); }; $('again').onclick = () => { Snd.click(); send({ t: 'toLobby' }); }; $('leave').onclick = () => { if (S?.state === 'tournament' && S.myDuel && !$('leave').dataset.sure) { $('leave').dataset.sure = 1; toast('Нажмите ещё раз, чтобы выйти. Бой будет проигран.'); setTimeout(() => delete $('leave').dataset.sure, 3200); return; } send({ t: 'leave' }); store.set('session', null); S = null; hold = 0; clearTimeout(holdT); history.replaceState(null, '', location.pathname); $('quiz').classList.remove('up'); render(); };
+$('start').onclick = () => { Snd.unlock(); Snd.click(); send({ t: 'start' }); }; $('again').onclick = () => { Snd.click(); send({ t: 'toLobby' }); }; $('leave').onclick = () => { if (S?.state === 'tournament' && S.myDuel && !$('leave').dataset.sure) { $('leave').dataset.sure = 1; toast('Нажмите ещё раз, чтобы выйти. Бой будет проигран.'); setTimeout(() => delete $('leave').dataset.sure, 3200); return; } send({ t: 'leave' }); store.set('session', null); S = null; hold = 0; document.body.classList.remove('invited'); $('join').textContent = 'Войти'; clearTimeout(holdT); history.replaceState(null, '', location.pathname); $('quiz').classList.remove('up'); render(); };
 const sIcon = () => $('snd').classList.toggle('mute', !Snd.on); $('snd').onclick = () => { Snd.toggle(); sIcon(); }; sIcon();
-const QN = ['Авто', 'Высокая', 'Низкая']; let qi = +(store.get('q') || 0); const setQ = () => { $('gfx').textContent = 'Графика: ' + QN[qi].toLowerCase(); if (qi === 0) st.quality(/Mobi|Android/i.test(navigator.userAgent) ? 2 : 3, true); else st.quality(qi === 1 ? 3 : 0); }; $('gfx').onclick = () => { qi = (qi + 1) % 3; store.set('q', qi); setQ(); }; setQ();
+const QN = ['Авто', 'Высокая', 'Низкая']; let qi = +(store.get('q') || 0); const setQ = () => { $('gfx').textContent = 'Графика: ' + QN[qi].toLowerCase(); if (qi === 0) st.quality(matchMedia('(pointer:coarse)').matches ? 2 : 3, true); else st.quality(qi === 1 ? 3 : 0); }; $('gfx').onclick = () => { qi = (qi + 1) % 3; store.set('q', qi); setQ(); }; setQ();
 $('brBtn').onclick = () => $('brPanel').classList.toggle('on');
 addEventListener('pointerdown', () => Snd.unlock(), { once: true }); addEventListener('keydown', e => { if (!S?.myDuel || e.target.tagName === 'INPUT') return; const i = '1234'.indexOf(e.key); if (i >= 0) answer(i); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { D = null; if (mode === 'duel' && !hold) { mode = ''; } render(); } });
+
+// экран телефона не гаснет, пока идёт игра
+let lock = null; const awake = async () => { try { if (S && !document.hidden && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } } catch { lock = null; } };
+document.addEventListener('visibilitychange', awake); addEventListener('pointerup', awake); setInterval(awake, 5000);
 
 // ================= кадр =================
 let tick = -1; const vv = new THREE.Vector3();
@@ -150,6 +154,7 @@ function frame(dt) {
   st.render();
 }
 let T0 = performance.now(); function loop(t) { requestAnimationFrame(loop); const dt = Math.max(0, (t - T0) / 1000); T0 = t; frame(dt); }
-$('name').value = store.get('name') || ''; if (Q.get('room')) $('cin').value = Q.get('room').toUpperCase().slice(0, 4); $('gfx');
+$('name').value = store.get('name') || ''; if (Q.get('room')) { const c = Q.get('room').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); $('cin').value = c; if (c.length === 4) { document.body.classList.add('invited'); $('join').textContent = 'Войти в игру'; } }
+$('other').onclick = () => { document.body.classList.remove('invited'); $('join').textContent = 'Войти'; $('cin').value = ''; layout(); };
 window.DP3 = { st, bt, frame, get S() { return S; }, get mode() { return mode; } };
 (document.fonts?.load ? Promise.race([Promise.all([document.fonts.load('700 30px Unbounded', 'WИ'), document.fonts.load('500 16px Manrope', 'Wи')]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).catch(() => {}).then(() => { render(); connect(); requestAnimationFrame(t => { T0 = t; loop(t); $('boot').classList.add('done'); setTimeout(() => $('boot').remove(), 900); }); });
