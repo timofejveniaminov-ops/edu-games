@@ -60,11 +60,21 @@ const now = () => Date.now();
 
 function send(ws, msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); }
 
-// Порядок вопросов в дуэли: от лёгких к сложным, внутри уровня – случайно.
-function questionOrder() {
-  const by = l => shuffle(QUESTIONS.filter(q => q.level === l).map(q => q.id));
-  return [...by(1), ...by(2), ...by(3)];
+// Вопросы дуэли: из каждого уровня сложности, от лёгких к сложным.
+// Сначала берём те, что эти два игрока в комнате ещё не видели. Остаток – запас на случай ничьей.
+const MIX = { 3: [1, 1, 1], 5: [2, 2, 1], 7: [2, 3, 2] };
+function questionOrder(room, a, b) {
+  const seen = room.seen || (room.seen = new Map());   // id игрока -> сколько раз видел каждый вопрос
+  const times = id => [a, b].reduce((n, p) => n + ((seen.get(p) || {})[id] || 0), 0);
+  const mix = MIX[room.settings.questions] || MIX[5], main = [], rest = [];
+  for (const l of [1, 2, 3]) {
+    const list = shuffle(QUESTIONS.filter(q => q.level === l).map(q => q.id)).sort((x, y) => times(x) - times(y));
+    main.push(...list.slice(0, mix[l - 1])); rest.push(...list.slice(mix[l - 1]));
+  }
+  rest.sort((x, y) => times(x) - times(y));
+  return [...main, ...rest];
 }
+function markSeen(room, d, qid) { for (const p of [d.a, d.b]) { const m = room.seen.get(p) || {}; m[qid] = (m[qid] || 0) + 1; room.seen.set(p, m); } }
 const Q = id => QUESTIONS.find(q => q.id === id);
 
 // ---------- комната
@@ -200,7 +210,7 @@ function startRound(room, alive) {
   checkRoundEnd(room);
 }
 function startDuel(room, m, arena, isFinal) {
-  const d = { id: m.id, room, arena, isFinal, match: m, a: m.a, b: m.b, hp: { [m.a]: MAX_HP, [m.b]: MAX_HP }, order: questionOrder(), num: 0,
+  const d = { id: m.id, room, arena, isFinal, match: m, a: m.a, b: m.b, hp: { [m.a]: MAX_HP, [m.b]: MAX_HP }, order: questionOrder(room, m.a, m.b), num: 0,
     total: room.settings.questions, sudden: false, suddenCount: 0, stats: { [m.a]: { ok: 0, time: 0 }, [m.b]: { ok: 0, time: 0 } }, phase: 'intro', current: null, lastReveal: null, finished: false, timer: null };
   m.duel = d;
   room.duels.set(d.id, d);
@@ -212,6 +222,7 @@ function nextQuestion(room, d) {
   d.num++;
   const qid = d.order[(d.num - 1) % d.order.length];
   d.phase = 'question';
+  markSeen(room, d, qid);
   d.current = { qid, endsAt: now() + Q_TIME, answers: {} };
   d.timer = later(room, () => resolveQuestion(room, d), Q_TIME + 250);
   botsAnswer(room, d);
