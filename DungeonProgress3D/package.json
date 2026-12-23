@@ -1,0 +1,21 @@
+{
+  "name": "dungeon-progress-3d",
+  "version": "1.0.0",
+  "description": "3D PvP-турнир знаний о Германии",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build": "npx --yes esbuild@0.28.2 src/main.js --bundle --minify --target=es2020 --outfile=public/game.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "three": "0.188.0",
+    "qrcode-generator": "2.0.4"
+  }
+}

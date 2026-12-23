@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: dungeon-progress-3d
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: DungeonProgress3D
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
