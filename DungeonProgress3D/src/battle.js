@@ -9,6 +9,8 @@ export class Battle {
   constructor(st, onHit) { this.st = st; this.onHit = onHit; this.L = null; this.R = null; this.gen = 0; }
   setup(L, R) { this.clear(); const mk = (p, x) => { const h = new Hero(p.stage, p.hue); h.root.position.x = x; h.home = x; h.dir = -Math.sign(x); h.root.rotation.y = h.dir * 1.2; h.id = p.id; h.p = p; h.up = dt => { h.update(dt); this.aura(h, dt); }; this.st.scene.add(h.root); this.st.updaters.add(h.up); return h; }; this.L = mk(L, -DX); this.R = mk(R, DX); this.st.rimA.intensity = 26; this.st.rimB.intensity = 26; }
   clear() { this.gen++; for (const h of [this.L, this.R]) if (h) { this.st.updaters.delete(h.up); h.dispose(); } this.L = this.R = null; this.st.fx.clear(); this.st.scale = 1; }
+  // сервер идёт вперёд по своим часам: на медленном телефоне обрываем незаконченную сцену и ставим бойцов на места
+  reset() { this.gen++; this.st.flush(); this.st.scale = 1; for (const h of [this.L, this.R]) if (h) { h.root.position.set(h.home, 0, 0); h.body.position.y = 0; h.body.rotation.set(0, 0, 0); h.wind = 1; } }
   hero(id) { return this.L?.id === id ? this.L : this.R?.id === id ? this.R : null; }
   other(h) { return h === this.L ? this.R : this.L; }
   aura(h, dt) { if (h.stage < 3) return; h.em = (h.em || 0) + dt; if (h.em > .035) { h.em = 0; const v = h.blade(Math.random()); const f = this.st.fx; if (h.stage === 5) f.p(v.x, v.y, v.z, 0, .9 + Math.random(), 0, .55, .2, Math.random() > .5 ? 0xff7a1a : 0xffc850, { k: 1.1 }); else f.p(v.x, v.y, v.z, (Math.random() - .5) * .5, .3, (Math.random() - .5) * .5, .6, .09, GLOW[h.stage], { k: 1.8 }); } }

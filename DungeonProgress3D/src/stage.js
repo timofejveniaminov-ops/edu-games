@@ -40,7 +40,7 @@ export class Stage {
   slow(s, d) { this.scale = s; clearTimeout(this.sT); this.sT = setTimeout(() => this.scale = 1, d); }
   shake(v) { this.sh = Math.max(this.sh, v); }
   step(real) {
-    const dt = Math.min(real, .12) * this.scale; this.t += dt; tickShared(this.t);
+    const dt = Math.min(real, .3) * this.scale; this.t += dt; tickShared(this.t);
     for (const w of [...this.tweens]) { w.t += dt; const k = Math.min(1, w.t / w.d); w.fn(k); if (k >= 1) { this.tweens.splice(this.tweens.indexOf(w), 1); w.res(); } }
     this.updaters.forEach(u => u(dt, this.t)); this.A?.update(this.t, dt, this.fx); this.fx.update(dt);
     // камера: кадрируем сцену в свободную от интерфейса часть экрана
@@ -51,9 +51,9 @@ export class Stage {
     this.punch = damp(this.punch, 0, 5, r); this.white = damp(this.white, 0, 5, r); this.black = damp(this.black, this.blackT, 5, r); if (this.grade) { const u = this.grade.uniforms; u.uP.value = this.punch; u.uF.value = this.white; u.uB.value = this.black; u.uT.value = this.t % 10; }
     if (this.auto && !this.snapTest) this.perf(real);
   }
-  perf(dt) { this.warm += dt; if (this.warm < 2.5 || dt > 3 || document.hidden) return; this.fpsT += dt; this.fpsN++; if (this.fpsT > (this.phone ? 1.2 : 2)) { const f = this.fpsN / this.fpsT; this.fpsT = this.fpsN = 0; if (f < 38 && this.q > 0 && this.cost() > 11) { this.q = f < 14 ? Math.max(0, this.q - 2) : this.q - 1; this.warm = 0; this.size(); } } }
+  perf(dt) { this.warm += dt; if (this.warm < 2.5 || dt > 3 || document.hidden) return; this.fpsT += dt; this.fpsN++; if (this.fpsT > (this.phone ? 1.2 : 2)) { const f = this.fpsN / this.fpsT; this.fpsT = this.fpsN = 0; if (f < 38 && this.q > 0 && (this.lastCost = this.cost()) > 11) { this.q = this.lastCost > 45 ? Math.max(0, this.q - 2) : this.q - 1; this.warm = 0; this.size(); } } }
   // настоящая цена кадра, мс: низкий FPS бывает и не из-за графики (фоновая вкладка, запись экрана)
-  cost() { const g = this.r.getContext(), px = new Uint8Array(4), sync = () => { this.r.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; sync(); const t = performance.now(); for (let i = 0; i < 3; i++) { this.render(); sync(); } return (performance.now() - t) / 3; }
+  cost() { const g = this.r.getContext(), px = new Uint8Array(4), sync = () => { this.r.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; sync(); let best = 1e9; for (let i = 0; i < 4; i++) { const t = performance.now(); this.render(); sync(); best = Math.min(best, performance.now() - t); } return best; }
   render() { this.comp ? this.comp.render() : this.r.render(this.scene, this.cam); }
   project(v) { const p = v.clone().project(this.cam); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, ok: p.z < 1 }; }
 }
